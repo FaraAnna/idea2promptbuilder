@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="ms" class="h-full bg-slate-900 text-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Idea to Prompt Builder - Webinar AI Video</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#f0f7ff',
+              100: '#e0effe',
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              900: '#0c4a6e',
+            },
+            accent: {
+              400: '#a78bfa',
+              500: '#8b5cf6',
+              600: '#7c3aed',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.4; transform: scale(1); }
+      50% { opacity: 0.8; transform: scale(1.03); }
+    }
+    .animate-glow {
+      animation: pulseGlow 4s infinite ease-in-out;
+    }
+    .glass-card {
+      background: rgba(30, 41, 59, 0.7);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-card-active {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      box-shadow: 0 0 25px -5px rgba(14, 165, 233, 0.15);
+    }
+    /* Smooth transitions */
+    .smooth-appear {
+      animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="h-full flex flex-col font-sans antialiased bg-slate-950 text-slate-100 selection:bg-brand-500 selection:text-white">
+
+  <!-- Notification Toast Container -->
+  <div id="toast" class="fixed top-5 right-5 z-50 flex items-center gap-3 px-4 py-3 bg-slate-800 text-slate-100 rounded-xl border border-slate-700 shadow-2xl opacity-0 translate-y-[-20px] transition-all duration-300 pointer-events-none">
+    <svg id="toast-icon" class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+    <span id="toast-msg" class="text-sm font-medium">Message</span>
+  </div>
+
+  <div class="flex-1 overflow-y-auto">
+    <!-- Header / Navbar -->
+    <header class="border-b border-slate-800/80 bg-slate-900/60 sticky top-0 z-40 backdrop-blur-md">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-accent-500 flex items-center justify-center font-bold text-white shadow-lg shadow-brand-500/20">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 002-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          </div>
+          <div>
+            <h1 class="text-sm font-bold tracking-tight text-white flex items-center gap-2">
+              IDEA <span class="text-slate-500">→</span> PROMPT BUILDER
+            </h1>
+            <p class="text-[11px] text-slate-400">Webinar Modul AI Video Creation</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>
+            Mode Webinar
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12">
+
+      <!-- SECTION 1 — HERO -->
+      <section class="text-center space-y-4 pt-2 relative">
+        <div class="absolute inset-0 top-[-60px] flex items-center justify-center -z-10 pointer-events-none">
+          <div class="w-96 h-96 bg-brand-500/10 rounded-full blur-3xl animate-glow"></div>
+          <div class="w-80 h-80 bg-accent-500/10 rounded-full blur-3xl animate-glow" style="animation-delay: 2s;"></div>
+        </div>
+
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-800/80 border border-slate-700/80 text-brand-400 text-xs font-semibold tracking-wider uppercase">
+          <span>💡 Prinsip Utama AI Video</span>
+        </div>
+
+        <h2 class="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white leading-tight">
+          “Jangan mula dengan prompt.<br class="hidden sm:inline"/> <span class="bg-gradient-to-r from-brand-400 via-sky-300 to-accent-400 bg-clip-text text-transparent">Mula dengan idea.”</span>
+        </h2>
+
+        <p class="text-slate-400 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
+          Tulis idea kasar anda. AI akan membantu mengembangkan idea tersebut sebelum membina prompt video yang sempurna.
+        </p>
+      </section>
+
+      <!-- SECTION 2 — USER IDEA -->
+      <section id="section-idea" class="glass-card rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl transition-all duration-300 border border-slate-800">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label for="user-idea-input" class="block text-sm font-bold tracking-wider uppercase text-brand-400">
+              APA IDEA VIDEO ANDA?
+            </label>
+            <span class="text-xs text-slate-400">Langkah 1 dari 3</span>
+          </div>
+          <p class="text-slate-400 text-xs sm:text-sm mb-4">
+            Tak perlu tulis prompt. Ceritakan sahaja apa yang anda mahu hasilkan.
+          </p>
+          
+          <div class="relative">
+            <textarea
+              id="user-idea-input"
+              rows="4"
+              class="w-full bg-slate-950/80 border border-slate-800 rounded-xl p-4 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 text-sm sm:text-base resize-y transition-all"
+              placeholder="Saya nak buat video tentang seorang pensyarah yang menggunakan AI untuk menjadikan pembelajaran lebih menarik."
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Preset Quick Sample Buttons for Webinar Demo -->
+        <div class="space-y-2">
+          <p class="text-xs text-slate-400 font-medium">Contoh Pantas (Klik untuk cuba):</p>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setSampleIdea(1)" class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 text-xs text-slate-300 border border-slate-700/50 transition">
+              🎓 Pensyarah & AI
+            </button>
+            <button onclick="setSampleIdea(2)" class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 text-xs text-slate-300 border border-slate-700/50 transition">
+              ☕ Barista Kopi & Cyberpunk
+            </button>
+            <button onclick="setSampleIdea(3)" class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 text-xs text-slate-300 border border-slate-700/50 transition">
+              🎨 Usahawan Batik Modern
+            </button>
+            <button onclick="setSampleIdea(4)" class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 text-xs text-slate-300 border border-slate-700/50 transition">
+              🚀 Kanak-kanak & Sains Angkasa
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-2">
+          <button
+            id="btn-brainstorm"
+            onclick="handleBrainstorm()"
+            class="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-brand-600 via-brand-500 to-accent-600 hover:from-brand-500 hover:to-accent-500 text-white font-bold text-base shadow-lg shadow-brand-500/25 hover:shadow-brand-500/40 transition-all duration-300 flex items-center justify-center gap-2 group cursor-pointer"
+          >
+            <span id="btn-brainstorm-icon" class="text-lg">✨</span>
+            <span id="btn-brainstorm-text">BRAINSTORM MY IDEA</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- SECTION 3 — AI IDEA BREAKDOWN -->
+      <section id="section-breakdown" class="hidden space-y-8 smooth-appear">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+          <div>
+            <div class="flex items-center gap-2 text-xs font-bold text-accent-400 uppercase tracking-wider">
+              <span>Langkah 2 dari 3</span>
+              <span>•</span>
+              <span>Elemen Video</span>
+            </div>
+            <h3 class="text-xl sm:text-2xl font-bold text-white mt-1">
+              Komponen Idea Yang Telah Dikembangkan
+            </h3>
+          </div>
+          <button onclick="scrollToSection('section-idea')" class="text-xs text-slate-400 hover:text-brand-400 flex items-center gap-1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+            Ubah Idea Asal
+          </button>
+        </div>
+
+        <p class="text-slate-400 text-sm">
+          AI telah mencerakinkan idea anda kepada elemen visual asas. Anda boleh mengedit mana-mana butiran di bawah mengikut cita rasa anda:
+        </p>
+
+        <!-- Components Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+          <!-- 1. WATAK -->
+          <div class="glass-card p-5 rounded-xl space-y-2 border border-slate-800 hover:border-slate-700 transition">
+            <label class="block text-xs font-bold uppercase tracking-wider text-brand-400 flex items-center gap-2">
+              <span>👤 1. WATAK</span>
+              <span class="text-[10px] text-slate-500 font-normal lowercase">(Who or what appears?)</span>
+            </label>
+            <input
+              type="text"
+              id="comp-watak"
+              class="w-full bg-slate-950/80 border border-slate-800 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:border-brand-500"
+              placeholder="Contoh: Pensyarah TVET wanita Muslimah"
+            />
+          </div>
+
+          <!-- 2. AKSI -->
+          <div class="glass-card p-5 rounded-xl space-y-2 border border-slate-800 hover:border-slate-700 transition">
+            <label class="block text-xs font-bold uppercase tracking-wider text-brand-400 flex items-center gap-2">
+              <span>🎬 2. AKSI</span>
+              <span class="text-[10px] text-slate-500 font-normal lowercase">(What happens?)</span>
+            </label>
+            <input
+              type="text"
+              id="comp-aksi"
+              class="w-full bg-slate-950/80 border border-slate-800 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:border-brand-500"
+              placeholder="Contoh: Menggunakan AI untuk menukar idea kepada bahan visual digital"
+            />
+          </div>
+
+          <!-- 3. LATAR -->
+          <div class="glass-card p-5 rounded-xl space-y-2 border border-slate-800 hover:border-slate-700 transition">
+            <label class="block text-xs font-bold uppercase tracking-wider text-brand-400 flex items-center gap-2">
+              <span>📍 3. LATAR</span>
+              <span class="text-[10px] text-slate-500 font-normal lowercase">(Where does it happen?)</span>
+            </label>
+            <input
+              type="text"
+              id="comp-latar"
+              class="w-full bg-slate-950/80 border border-slate-800 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:border-brand-500"
+              placeholder="Contoh: Studio pembelajaran digital moden"
+            />
+          </div>
+
+          <!-- 4. MOOD -->
+          <div class="glass-card p-5 rounded-xl space-y-2 border border-slate-800 hover:border-slate-700 transition">
+            <label class="block text-xs font-bold uppercase tracking-wider text-brand-400 flex items-center gap-2">
+              <span>✨ 4. MOOD</span>
+              <span class="text-[10px] text-slate-500 font-normal lowercase">(Audience feeling)</span>
+            </label>
+            <input
+              type="text"
+              id="comp-mood"
+              class="w-full bg-slate-950/80 border border-slate-800 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:border-brand-500"
+              placeholder="Contoh: Inspiring, confident, futuristic, warm"
+            />
+          </div>
+
+          <!-- 5. VISUAL STYLE -->
+          <div class="glass-card p-5 rounded-xl space-y-2 border border-slate-800 hover:border-slate-700 transition">
+            <label class="block text-xs font-bold uppercase tracking-wider text-brand-400 flex items-center gap-2">
+              <span>🎨 5. VISUAL STYLE</span>
+              <span class="text-[10px] text-slate-500 font-normal lowercase">(Look & feel)</span>
+            </label>
+            <input
+              type="text"
+              id="comp-style"
+              class="w-full bg-slate-950/80 border border-slate-800 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:border-brand-500"
+              placeholder="Contoh: Cinematic realistic, soft lighting, 8k render"
+            />
+          </div>
+
+          <!-- 6. SHOT -->
+          <div class="glass-card p-5 rounded-xl space-y-2 border border-slate-800 hover:border-slate-700 transition">
+            <label class="block text-xs font-bold uppercase tracking-wider text-brand-400 flex items-center gap-2">
+              <span>🎥 6. SHOT / CAMERA</span>
+              <span class="text-[10px] text-slate-500 font-normal lowercase">(Camera movement)</span>
+            </label>
+            <input
+              type="text"
+              id="comp-shot"
+              class="w-full bg-slate-950/80 border border-slate-800 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:border-brand-500"
+              placeholder="Contoh: Medium shot with slow pan right"
+            />
+          </div>
+
+          <!-- 7. DURATION -->
+          <div class="glass-card p-5 rounded-xl space-y-2 border border-slate-800 hover:border-slate-700 transition">
+            <label class="block text-xs font-bold uppercase tracking-wider text-brand-400 flex items-center gap-2">
+              <span>⏱️ 7. DURATION</span>
+              <span class="text-[10px] text-slate-500 font-normal lowercase">(Fixed duration)</span>
+            </label>
+            <div class="flex items-center gap-2 pt-1">
+              <div class="w-full py-2.5 px-4 rounded-lg text-sm font-semibold bg-brand-600/30 border border-brand-500/50 text-brand-300 flex items-center justify-between">
+                <span>10 Saat (Tetap)</span>
+                <span class="text-xs bg-brand-500/20 text-brand-300 px-2 py-0.5 rounded border border-brand-500/30">Standard Webinar</span>
+              </div>
+            </div>
+            <input type="hidden" id="comp-duration" value="10 seconds" />
+          </div>
+
+          <!-- 8. ORIENTATION -->
+          <div class="glass-card p-5 rounded-xl space-y-2 border border-slate-800 hover:border-slate-700 transition">
+            <label class="block text-xs font-bold uppercase tracking-wider text-brand-400 flex items-center gap-2">
+              <span>📐 8. ORIENTATION</span>
+              <span class="text-[10px] text-slate-500 font-normal lowercase">(Aspect ratio)</span>
+            </label>
+            <div class="flex items-center gap-2 pt-1">
+              <button onclick="setOrientation('16:9')" id="ori-169" class="flex-1 py-2 px-3 rounded-lg text-xs font-semibold bg-brand-600 border border-brand-500 text-white transition flex items-center justify-center gap-1.5">
+                <span class="w-4 h-2.5 border border-current rounded-sm"></span> 16:9 Landscape
+              </button>
+              <button onclick="setOrientation('9:16')" id="ori-916" class="flex-1 py-2 px-3 rounded-lg text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 transition flex items-center justify-center gap-1.5">
+                <span class="w-2.5 h-4 border border-current rounded-sm"></span> 9:16 Portrait
+              </button>
+            </div>
+            <input type="hidden" id="comp-orientation" value="16:9 landscape aspect ratio" />
+          </div>
+
+          <!-- 9. VOICE OVER / MESSAGE (Full Width) -->
+          <div class="glass-card p-5 rounded-xl space-y-2 border border-slate-800 hover:border-slate-700 transition md:col-span-2">
+            <div class="flex items-center justify-between">
+              <label class="block text-xs font-bold uppercase tracking-wider text-brand-400 flex items-center gap-2">
+                <span>🎙️ 9. VOICE OVER / MESSAGE</span>
+                <span class="text-[10px] text-slate-500 font-normal lowercase">(Penting: Sesuai untuk 10 saat, maks 15-18 perkataan)</span>
+              </label>
+              <span class="text-[11px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">Bahasa Asal Kekal</span>
+            </div>
+            <textarea
+              id="comp-vo"
+              rows="2"
+              class="w-full bg-slate-950/80 border border-slate-800 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:border-brand-500"
+              placeholder="“AI bukan sekadar alat, tapi rakan pembimbing yang menjadikan pembelajaran lebih bermakna.”"
+            ></textarea>
+          </div>
+
+        </div>
+
+        <!-- SECTION 4 — VISUAL LEARNING FLOW -->
+        <div class="my-8 p-6 rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 text-center space-y-4">
+          <p class="text-xs font-bold uppercase tracking-widest text-slate-400">ALIRAN PEMBELAJARAN WEBINAR</p>
+          
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-2 text-xs font-semibold text-slate-200">
+            <div class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-brand-300 w-full sm:w-auto">
+              1. IDEA KASAR
+            </div>
+            <span class="text-slate-500 sm:rotate-0 rotate-90">➔</span>
+            <div class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-accent-300 w-full sm:w-auto">
+              2. BRAINSTORM AI
+            </div>
+            <span class="text-slate-500 sm:rotate-0 rotate-90">➔</span>
+            <div class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-emerald-300 w-full sm:w-auto">
+              3. KOMPONEN DETAIL
+            </div>
+            <span class="text-slate-500 sm:rotate-0 rotate-90">➔</span>
+            <div class="px-3 py-2 rounded-lg bg-brand-600 text-white font-bold shadow-md shadow-brand-500/20 w-full sm:w-auto">
+              4. FINAL VIDEO PROMPT
+            </div>
+          </div>
+
+          <div class="inline-block px-4 py-2 rounded-full bg-brand-500/10 border border-brand-500/20 text-brand-300 text-xs sm:text-sm font-medium mt-2">
+            💡 <strong>Nota Pembelajaran:</strong> “Prompt ialah hasil daripada idea yang telah dikembangkan.”
+          </div>
+        </div>
+
+        <!-- SECTION 5 — BUILD PROMPT BUTTON -->
+        <div class="pt-4 text-center">
+          <button
+            id="btn-build-prompt"
+            onclick="handleBuildPrompt()"
+            class="w-full sm:w-auto min-w-[280px] py-4 px-8 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-500 to-brand-600 hover:from-emerald-500 hover:to-brand-500 text-white font-bold text-base shadow-xl shadow-emerald-500/20 hover:shadow-emerald-500/35 transition-all duration-300 flex items-center justify-center gap-3 mx-auto cursor-pointer"
+          >
+            <span class="text-xl">🎬</span>
+            <span>BUILD MY PROMPT</span>
+          </button>
+        </div>
+
+      </section>
+
+      <!-- SECTION 6 — FINAL VIDEO PROMPT -->
+      <section id="section-final-prompt" class="hidden space-y-6 smooth-appear">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+          <div>
+            <div class="flex items-center gap-2 text-xs font-bold text-emerald-400 uppercase tracking-wider">
+              <span>Hasil Akhir</span>
+              <span>•</span>
+              <span>Langkah 3 dari 3</span>
+            </div>
+            <h3 class="text-xl sm:text-2xl font-bold text-white mt-1">
+              FINAL VIDEO PROMPT
+            </h3>
+          </div>
+          <span class="px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 text-slate-300 text-xs font-mono">
+            Bahasa Inggeris (Prompt) + Voice Over Asal
+          </span>
+        </div>
+
+        <!-- Output Box -->
+        <div class="glass-card-active rounded-2xl p-6 relative group space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-800/80">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-red-500/80"></span>
+              <span class="w-3 h-3 rounded-full bg-yellow-500/80"></span>
+              <span class="w-3 h-3 rounded-full bg-green-500/80"></span>
+              <span class="text-xs font-mono text-slate-400 ml-2">ai-video-generator-prompt.txt</span>
+            </div>
+            <button
+              onclick="copyPromptToClipboard()"
+              class="px-3.5 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-md shadow-brand-500/20"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 002 2h2a2 2 0 002-2m0 0h2a2 2 0 002 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+              <span>COPY PROMPT</span>
+            </button>
+          </div>
+
+          <div
+            id="final-prompt-output"
+            class="font-mono text-sm sm:text-base text-slate-200 leading-relaxed whitespace-pre-wrap selection:bg-brand-500/40 p-2 overflow-x-auto"
+          >
+            <!-- Generated Prompt text goes here -->
+          </div>
+        </div>
+
+        <!-- Action Control Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-4">
+          <button
+            onclick="copyPromptToClipboard()"
+            class="px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold text-sm transition shadow-md shadow-brand-500/20 flex items-center gap-2"
+          >
+            <span>📋</span> COPY PROMPT
+          </button>
+
+          <button
+            onclick="scrollToSection('section-idea')"
+            class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-sm border border-slate-700 transition flex items-center gap-2"
+          >
+            <span>✏️</span> EDIT IDEA
+          </button>
+
+          <button
+            onclick="handleBrainstorm()"
+            class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-sm border border-slate-700 transition flex items-center gap-2"
+          >
+            <span>🔄</span> RE-BRAINSTORM
+          </button>
+
+          <button
+            onclick="startAgain()"
+            class="px-5 py-3 rounded-xl bg-slate-900 hover:bg-red-950/40 text-slate-400 hover:text-red-400 font-medium text-sm border border-slate-800 hover:border-red-800/50 transition flex items-center gap-2"
+          >
+            <span>🚀</span> START AGAIN
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-slate-800/80 bg-slate-950 py-8 mt-16 text-center">
+      <div class="max-w-4xl mx-auto px-4 space-y-3">
+        <p class="text-sm font-semibold text-slate-300 italic tracking-wide">
+          “Good prompts don’t begin with more words.<br class="sm:hidden"/> They begin with clearer ideas.”
+        </p>
+        <p class="text-xs text-slate-500">
+          Disediakan Khas untuk Webinar AI Video Creation • Boleh digunakan secara percuma
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+
+    // Sample preset ideas for fast webinar presentation
+    const SAMPLE_IDEAS = {
+      1: "Saya nak buat video tentang seorang pensyarah yang menggunakan AI untuk menjadikan pembelajaran lebih menarik.",
+      2: "Video menunjukkan seorang barista di kedai kopi bertemakan cyberpunk masa hadapan sedang menyediakan kopi bercahaya neon.",
+      3: "Video usahawan wanita muda yang memodenkan seni batik tradisional Malaysia menggunakan cetakan digital terkini.",
+      4: "Kanak-kanak lelaki melihat bintang di biliknya, kemudian biliknya berubah secara ajaib menjadi ruang angkasa lepas."
+    };
+
+    // State management
+    let state = {
+      userIdea: '',
+      breakdown: {
+        watak: '',
+        aksi: '',
+        latar: '',
+        mood: '',
+        style: '',
+        shot: '',
+        duration: '10 seconds',
+        orientation: '16:9 landscape aspect ratio',
+        vo: ''
+      },
+      finalPrompt: ''
+    };
+
+    function setSampleIdea(id) {
+      const input = document.getElementById('user-idea-input');
+      input.value = SAMPLE_IDEAS[id] || '';
+      input.focus();
+      showToast('Contoh idea dimuatkan!');
+    }
+
+    function setOrientation(ori) {
+      if (ori === '16:9') {
+        document.getElementById('ori-169').className = "flex-1 py-2 px-3 rounded-lg text-xs font-semibold bg-brand-600 border border-brand-500 text-white transition flex items-center justify-center gap-1.5";
+        document.getElementById('ori-916').className = "flex-1 py-2 px-3 rounded-lg text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 transition flex items-center justify-center gap-1.5";
+        state.breakdown.orientation = '16:9 landscape aspect ratio';
+      } else {
+        document.getElementById('ori-169').className = "flex-1 py-2 px-3 rounded-lg text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 transition flex items-center justify-center gap-1.5";
+        document.getElementById('ori-916').className = "flex-1 py-2 px-3 rounded-lg text-xs font-semibold bg-brand-600 border border-brand-500 text-white transition flex items-center justify-center gap-1.5";
+        state.breakdown.orientation = '9:16 vertical portrait aspect ratio';
+      }
+      document.getElementById('comp-orientation').value = state.breakdown.orientation;
+    }
+
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      const toastIcon = document.getElementById('toast-icon');
+
+      toastMsg.innerText = msg;
+      if (isError) {
+        toastIcon.className = "w-5 h-5 text-red-400";
+        toastIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>`;
+      } else {
+        toastIcon.className = "w-5 h-5 text-emerald-400";
+        toastIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>`;
+      }
+
+      toast.classList.remove('opacity-0', 'translate-y-[-20px]', 'pointer-events-none');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-[-20px]', 'pointer-events-none');
+      }, 3000);
+    }
+
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+
+    async function handleBrainstorm() {
+      const ideaInput = document.getElementById('user-idea-input').value.trim();
+
+      if (!ideaInput) {
+        showToast('Sila masukkan idea video anda terlebih dahulu!', true);
+        document.getElementById('user-idea-input').focus();
+        return;
+      }
+
+      state.userIdea = ideaInput;
+
+      // Loading state UI
+      const btn = document.getElementById('btn-brainstorm');
+      const btnText = document.getElementById('btn-brainstorm-text');
+      const btnIcon = document.getElementById('btn-brainstorm-icon');
+
+      btn.disabled = true;
+      btnText.innerText = 'AI SEDANG MENGEMBANGKAN IDEA...';
+      btnIcon.innerHTML = `<svg class="w-5 h-5 animate-spin text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>`;
+
+      try {
+        const result = await fetchAIBrainstorm(ideaInput);
+        populateBreakdownFields(result);
+
+        // Show section 3
+        const secBreakdown = document.getElementById('section-breakdown');
+        secBreakdown.classList.remove('hidden');
+        scrollToSection('section-breakdown');
+
+        showToast('Idea berjaya dikembangkan!');
+      } catch (err) {
+        console.warn('API fetch error, using intelligent fallback expansion:', err);
+        const fallback = generateIntelligentFallback(ideaInput);
+        populateBreakdownFields(fallback);
+
+        const secBreakdown = document.getElementById('section-breakdown');
+        secBreakdown.classList.remove('hidden');
+        scrollToSection('section-breakdown');
+
+        showToast('Idea dikembangkan!');
+      } finally {
+        btn.disabled = false;
+        btnText.innerText = 'BRAINSTORM MY IDEA';
+        btnIcon.innerText = '✨';
+      }
+    }
+
+    // Call Gemini API with Structured Schema Output
+    async function fetchAIBrainstorm(userIdea) {
+      const apiKey = ""; // API Key supplied by runtime environment
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const systemPrompt = `You are a creative AI video prompt expert for a beginner webinar.
+Your task is to analyze a simple user video idea and intelligently develop it into rich visual components.
+Do NOT just copy the sentence verbatim into different fields. Expand it naturally.
+Fields to return:
+1. watak: Character description (Who/what appears? Add realistic human detail, gender or cultural setting if relevant)
+2. aksi: Action description (What happens step by step?)
+3. latar: Setting (Where does the scene take place? Lighting/environment)
+4. mood: Emotion/Atmosphere (e.g. inspiring, curious, cinematic)
+5. visual_style: Overall look (e.g. Cinematic realistic, 8k resolution, soft ambient lighting)
+6. shot: Recommended camera shot & movement (e.g. Medium shot, slow tracking camera)
+7. voice_over: CRITICAL RULE: Must be a VERY SHORT, concise, impact voice-over script (MAXIMUM 12-18 WORDS total) in the user's original language (Malay or English). It MUST be short enough to be spoken naturally within a 10-second video clip. Keep it inspiring and human.`;
+
+      const payload = {
+        contents: [
+          {
+            role: "user",
+            parts: [{ text: `User's Rough Video Idea: "${userIdea}"` }]
+          }
+        ],
+        systemInstruction: {
+          parts: [{ text: systemPrompt }]
+        },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              watak: { type: "STRING" },
+              aksi: { type: "STRING" },
+              latar: { type: "STRING" },
+              mood: { type: "STRING" },
+              visual_style: { type: "STRING" },
+              shot: { type: "STRING" },
+              voice_over: { type: "STRING" }
+            },
+            required: ["watak", "aksi", "latar", "mood", "visual_style", "shot", "voice_over"]
+          }
+        }
+      };
+
+      const response = await fetchWithRetry(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json();
+      const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      
+      if (!rawJson) {
+        throw new Error("Invalid response format from Gemini API");
+      }
+
+      return JSON.parse(rawJson);
+    }
+
+    // Exponential Backoff helper
+    async function fetchWithRetry(url, options, retries = 2, backoff = 1000) {
+      try {
+        const res = await fetch(url, options);
+        if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+        return res;
+      } catch (err) {
+        if (retries > 0) {
+          await new Promise(r => setTimeout(r, backoff));
+          return fetchWithRetry(url, options, retries - 1, backoff * 2);
+        }
+        throw err;
+      }
+    }
+
+
+    function generateIntelligentFallback(idea) {
+      const lower = idea.toLowerCase();
+
+      if (lower.includes('pensyarah') || lower.includes('guru') || lower.includes('ajar') || lower.includes('pendidikan')) {
+        return {
+          watak: "Pensyarah TVET wanita Muslimah berpakaian kemas dan profesional",
+          aksi: "Menggunakan peranti pintar bertukar menjadi visual interaktif digital di udara semasa menerangkan konsep",
+          latar: "Studio pembelajaran digital moden dengan pencahayaan lembut dan skrin holografik",
+          mood: "Inspiring, confident, warm, innovative",
+          visual_style: "Cinematic realistic, ultra-detailed textures, clean modern aesthetic",
+          shot: "Medium close-up shot with subtle camera panning to reveal digital elements",
+          voice_over: "“AI bukan sekadar alat, tapi rakan pembimbing pembelajaran masa hadapan.”"
+        };
+      } else if (lower.includes('kopi') || lower.includes('barista') || lower.includes('kafe')) {
+        return {
+          watak: "Barista muda yang fokus dan teliti memakai apron gaya studio",
+          aksi: "Menyediakan bancuhan kopi drip dengan asap halus naik perlahan-lahan di atas meja studio",
+          latar: "Kafe estetik bercahaya malap dengan tingkap kaca besar menampakkan suasana pagi",
+          mood: "Calm, cozy, aesthetic, reflective",
+          visual_style: "Moody cinematic lighting, shallow depth of field, warm color grading",
+          shot: "Close-up shot of hands crafting the coffee with smooth slow-motion camera drift",
+          voice_over: "“Setiap cawan perlukan ketelitian, seperti idea hebat yang kita bina.”"
+        };
+      } else if (lower.includes('batik') || lower.includes('art') || lower.includes('lukis') || lower.includes('kraf')) {
+        return {
+          watak: "Pereka kraf tempatan yang bersemangat dan versatil",
+          aksi: "Memadukan lakaran lukisan tradisional dengan perisian reka bentuk digital pada skrin tablet",
+          latar: "Atelier studio kreatif bercahaya semula jadi dari tingkap bumbung",
+          mood: "Creative, passionate, elegant, proud",
+          visual_style: "Vibrant art style, crisp focus, rich colors and textures",
+          shot: "Over-the-shoulder shot panning smoothly into a front-facing warm smile",
+          voice_over: "“Apabila tradisi disuntik teknologi, lahirlah karya seni luar biasa.”"
+        };
+      } else {
+        return {
+          watak: "Seorang individu kreatif yang berpandangan jauh dan penuh azam",
+          aksi: "Melakar konsep visual pada pad digital yang kemudian berkembang menjadi gambaran bergerak di hadapannya",
+          latar: "Ruang kerja studio moden berkaca dengan sinaran cahaya matahari pagi",
+          mood: "Inspiring, hopeful, energetic, polished",
+          visual_style: "Cinematic realistic, 8k resolution, photorealistic lighting, sleek",
+          shot: "Medium shot starting on the character's expression then slowly zooming out",
+          voice_over: "“Video hebat bermula daripada satu idea yang jelas dan berani.”"
+        };
+      }
+    }
+
+    function populateBreakdownFields(data) {
+      document.getElementById('comp-watak').value = data.watak || '';
+      document.getElementById('comp-aksi').value = data.aksi || '';
+      document.getElementById('comp-latar').value = data.latar || '';
+      document.getElementById('comp-mood').value = data.mood || '';
+      document.getElementById('comp-style').value = data.visual_style || '';
+      document.getElementById('comp-shot').value = data.shot || '';
+      document.getElementById('comp-vo').value = data.voice_over || '';
+
+      // Always fix duration to 10 seconds
+      document.getElementById('comp-duration').value = '10 seconds';
+      document.getElementById('comp-orientation').value = state.breakdown.orientation;
+    }
+
+
+    function handleBuildPrompt() {
+      // Gather latest inputs from breakdown cards
+      const watak = document.getElementById('comp-watak').value.trim();
+      const aksi = document.getElementById('comp-aksi').value.trim();
+      const latar = document.getElementById('comp-latar').value.trim();
+      const mood = document.getElementById('comp-mood').value.trim();
+      const style = document.getElementById('comp-style').value.trim();
+      const shot = document.getElementById('comp-shot').value.trim();
+      const duration = '10 seconds';
+      const orientation = document.getElementById('comp-orientation').value.trim() || '16:9 landscape aspect ratio';
+      const vo = document.getElementById('comp-vo').value.trim();
+
+      // Ensure English characterizations for main prompt generator engine compatibility while keeping VO in Malay
+      const promptText = `Create a ${duration} cinematic video in ${orientation}.
+
+CHARACTER:
+${watak || 'Main subject described naturally.'}
+
+ACTION:
+${aksi || 'Actions performed smoothly in sequence.'}
+
+SETTING:
+${latar || 'Modern photorealistic environment.'}
+
+MOOD:
+${mood || 'Inspiring, professional, and clear.'}
+
+VISUAL STYLE:
+${style || 'Cinematic realistic, soft balanced lighting, 8k.'}
+
+CAMERA / SHOT:
+${shot || 'Medium shot with smooth steady tracking motion.'}
+
+VOICE OVER:
+"${vo || ''}"
+
+CONSTRAINTS:
+Natural human movement, realistic body proportions, no unnecessary text overlays, no watermarks, no logos, no exaggerated facial expressions.`;
+
+      state.finalPrompt = promptText;
+
+      const outputEl = document.getElementById('final-prompt-output');
+      outputEl.innerText = promptText;
+
+      const secFinal = document.getElementById('section-final-prompt');
+      secFinal.classList.remove('hidden');
+      scrollToSection('section-final-prompt');
+
+      showToast('Prompt Video telah siap dibina!');
+    }
+
+    function copyPromptToClipboard() {
+      if (!state.finalPrompt) {
+        showToast('Tiada prompt untuk disalin!', true);
+        return;
+      }
+
+      // Clipboard fallback
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(state.finalPrompt).then(() => {
+          showToast('Prompt berjaya disalin ke clipboard!');
+        }).catch(() => {
+          legacyCopy(state.finalPrompt);
+        });
+      } else {
+        legacyCopy(state.finalPrompt);
+      }
+    }
+
+    function legacyCopy(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Prompt berjaya disalin!');
+      } catch (err) {
+        showToast('Gagal menyalin, sila salin secara manual.', true);
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function startAgain() {
+      document.getElementById('user-idea-input').value = '';
+      document.getElementById('section-breakdown').classList.add('hidden');
+      document.getElementById('section-final-prompt').classList.add('hidden');
+      state.userIdea = '';
+      state.finalPrompt = '';
+      scrollToSection('section-idea');
+      showToast('Mula semula idea baru.');
+    }
+
+    // Initialize defaults on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      setOrientation('16:9');
+    });
+  </script>
+</body>
+</html>
