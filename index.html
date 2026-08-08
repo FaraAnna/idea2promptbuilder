@@ -1,835 +1,1649 @@
 <!DOCTYPE html>
-<html lang="ms" class="h-full bg-slate-900 text-slate-100">
+<html lang="ms">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Idea to Prompt Builder - Webinar AI Video</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
-          },
-          colors: {
-            brand: {
-              50: '#f0f7ff',
-              100: '#e0effe',
-              400: '#38bdf8',
-              500: '#0ea5e9',
-              600: '#0284c7',
-              700: '#0369a1',
-              900: '#0c4a6e',
-            },
-            accent: {
-              400: '#a78bfa',
-              500: '#8b5cf6',
-              600: '#7c3aed',
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>i-PoSS Idea → Prompt Builder</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brandBg: '#f8fafc',
+                        brandNavy: '#0f172a',
+                        brandOrange: {
+                            DEFAULT: '#f97316',
+                            light: '#ffedd5',
+                            dark: '#c2410c'
+                        },
+                        brandPurple: {
+                            DEFAULT: '#8b5cf6',
+                            light: '#f3e8ff',
+                            dark: '#6d28d9'
+                        },
+                        brandBlue: {
+                            DEFAULT: '#2563eb',
+                            light: '#dbeafe',
+                            dark: '#1d4ed8'
+                        },
+                        brandGreen: {
+                            DEFAULT: '#10b981',
+                            light: '#d1fae5',
+                            dark: '#047857'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif']
+                    }
+                }
             }
-          }
         }
-      }
-    }
-  </script>
-  <style>
-    @keyframes pulseGlow {
-      0%, 100% { opacity: 0.4; transform: scale(1); }
-      50% { opacity: 0.8; transform: scale(1.03); }
-    }
-    .animate-glow {
-      animation: pulseGlow 4s infinite ease-in-out;
-    }
-    .glass-card {
-      background: rgba(30, 41, 59, 0.7);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .glass-card-active {
-      background: rgba(30, 41, 59, 0.9);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      box-shadow: 0 0 25px -5px rgba(14, 165, 233, 0.15);
-    }
-    /* Smooth transitions */
-    .smooth-appear {
-      animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(16px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-  </style>
+    </script>
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .card-shadow {
+            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+        }
+        .card-shadow-lg {
+            box-shadow: 0 12px 32px -4px rgba(15, 23, 42, 0.12), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+        }
+        .glow-orange {
+            box-shadow: 0 0 25px -5px rgba(249, 115, 22, 0.3);
+        }
+        .glow-purple {
+            box-shadow: 0 0 25px -5px rgba(139, 92, 246, 0.3);
+        }
+        .animate-fadeIn {
+            animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
 </head>
-<body class="h-full flex flex-col font-sans antialiased bg-slate-950 text-slate-100 selection:bg-brand-500 selection:text-white">
-
-  <!-- Notification Toast Container -->
-  <div id="toast" class="fixed top-5 right-5 z-50 flex items-center gap-3 px-4 py-3 bg-slate-800 text-slate-100 rounded-xl border border-slate-700 shadow-2xl opacity-0 translate-y-[-20px] transition-all duration-300 pointer-events-none">
-    <svg id="toast-icon" class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-    <span id="toast-msg" class="text-sm font-medium">Message</span>
-  </div>
-
-  <div class="flex-1 overflow-y-auto">
-    <!-- Header / Navbar -->
-    <header class="border-b border-slate-800/80 bg-slate-900/60 sticky top-0 z-40 backdrop-blur-md">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-accent-500 flex items-center justify-center font-bold text-white shadow-lg shadow-brand-500/20">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 002-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-          </div>
-          <div>
-            <h1 class="text-sm font-bold tracking-tight text-white flex items-center gap-2">
-              IDEA <span class="text-slate-500">→</span> PROMPT BUILDER
-            </h1>
-            <p class="text-[11px] text-slate-400">Webinar Modul AI Video Creation</p>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>
-            Mode Webinar
-          </span>
-        </div>
-      </div>
-    </header>
-
-    <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12">
-
-      <!-- SECTION 1 — HERO -->
-      <section class="text-center space-y-4 pt-2 relative">
-        <div class="absolute inset-0 top-[-60px] flex items-center justify-center -z-10 pointer-events-none">
-          <div class="w-96 h-96 bg-brand-500/10 rounded-full blur-3xl animate-glow"></div>
-          <div class="w-80 h-80 bg-accent-500/10 rounded-full blur-3xl animate-glow" style="animation-delay: 2s;"></div>
-        </div>
-
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-800/80 border border-slate-700/80 text-brand-400 text-xs font-semibold tracking-wider uppercase">
-          <span>💡 Prinsip Utama AI Video</span>
-        </div>
-
-        <h2 class="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white leading-tight">
-          “Jangan mula dengan prompt.<br class="hidden sm:inline"/> <span class="bg-gradient-to-r from-brand-400 via-sky-300 to-accent-400 bg-clip-text text-transparent">Mula dengan idea.”</span>
-        </h2>
-
-        <p class="text-slate-400 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
-          Tulis idea kasar anda. AI akan membantu mengembangkan idea tersebut sebelum membina prompt video yang sempurna.
-        </p>
-      </section>
-
-      <!-- SECTION 2 — USER IDEA -->
-      <section id="section-idea" class="glass-card rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl transition-all duration-300 border border-slate-800">
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <label for="user-idea-input" class="block text-sm font-bold tracking-wider uppercase text-brand-400">
-              APA IDEA VIDEO ANDA?
-            </label>
-            <span class="text-xs text-slate-400">Langkah 1 dari 3</span>
-          </div>
-          <p class="text-slate-400 text-xs sm:text-sm mb-4">
-            Tak perlu tulis prompt. Ceritakan sahaja apa yang anda mahu hasilkan.
-          </p>
-          
-          <div class="relative">
-            <textarea
-              id="user-idea-input"
-              rows="4"
-              class="w-full bg-slate-950/80 border border-slate-800 rounded-xl p-4 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 text-sm sm:text-base resize-y transition-all"
-              placeholder="Saya nak buat video tentang seorang pensyarah yang menggunakan AI untuk menjadikan pembelajaran lebih menarik."
-            ></textarea>
-          </div>
-        </div>
-
-        <!-- Preset Quick Sample Buttons for Webinar Demo -->
-        <div class="space-y-2">
-          <p class="text-xs text-slate-400 font-medium">Contoh Pantas (Klik untuk cuba):</p>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="setSampleIdea(1)" class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 text-xs text-slate-300 border border-slate-700/50 transition">
-              🎓 Pensyarah & AI
-            </button>
-            <button onclick="setSampleIdea(2)" class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 text-xs text-slate-300 border border-slate-700/50 transition">
-              ☕ Barista Kopi & Cyberpunk
-            </button>
-            <button onclick="setSampleIdea(3)" class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 text-xs text-slate-300 border border-slate-700/50 transition">
-              🎨 Usahawan Batik Modern
-            </button>
-            <button onclick="setSampleIdea(4)" class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 text-xs text-slate-300 border border-slate-700/50 transition">
-              🚀 Kanak-kanak & Sains Angkasa
-            </button>
-          </div>
-        </div>
-
-        <div class="pt-2">
-          <button
-            id="btn-brainstorm"
-            onclick="handleBrainstorm()"
-            class="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-brand-600 via-brand-500 to-accent-600 hover:from-brand-500 hover:to-accent-500 text-white font-bold text-base shadow-lg shadow-brand-500/25 hover:shadow-brand-500/40 transition-all duration-300 flex items-center justify-center gap-2 group cursor-pointer"
-          >
-            <span id="btn-brainstorm-icon" class="text-lg">✨</span>
-            <span id="btn-brainstorm-text">BRAINSTORM MY IDEA</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- SECTION 3 — AI IDEA BREAKDOWN -->
-      <section id="section-breakdown" class="hidden space-y-8 smooth-appear">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-4">
-          <div>
-            <div class="flex items-center gap-2 text-xs font-bold text-accent-400 uppercase tracking-wider">
-              <span>Langkah 2 dari 3</span>
-              <span>•</span>
-              <span>Elemen Video</span>
-            </div>
-            <h3 class="text-xl sm:text-2xl font-bold text-white mt-1">
-              Komponen Idea Yang Telah Dikembangkan
-            </h3>
-          </div>
-          <button onclick="scrollToSection('section-idea')" class="text-xs text-slate-400 hover:text-brand-400 flex items-center gap-1">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-            Ubah Idea Asal
-          </button>
-        </div>
-
-        <p class="text-slate-400 text-sm">
-          AI telah mencerakinkan idea anda kepada elemen visual asas. Anda boleh mengedit mana-mana butiran di bawah mengikut cita rasa anda:
-        </p>
-
-        <!-- Components Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-          <!-- 1. WATAK -->
-          <div class="glass-card p-5 rounded-xl space-y-2 border border-slate-800 hover:border-slate-700 transition">
-            <label class="block text-xs font-bold uppercase tracking-wider text-brand-400 flex items-center gap-2">
-              <span>👤 1. WATAK</span>
-              <span class="text-[10px] text-slate-500 font-normal lowercase">(Who or what appears?)</span>
-            </label>
-            <input
-              type="text"
-              id="comp-watak"
-              class="w-full bg-slate-950/80 border border-slate-800 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:border-brand-500"
-              placeholder="Contoh: Pensyarah TVET wanita Muslimah"
-            />
-          </div>
-
-          <!-- 2. AKSI -->
-          <div class="glass-card p-5 rounded-xl space-y-2 border border-slate-800 hover:border-slate-700 transition">
-            <label class="block text-xs font-bold uppercase tracking-wider text-brand-400 flex items-center gap-2">
-              <span>🎬 2. AKSI</span>
-              <span class="text-[10px] text-slate-500 font-normal lowercase">(What happens?)</span>
-            </label>
-            <input
-              type="text"
-              id="comp-aksi"
-              class="w-full bg-slate-950/80 border border-slate-800 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:border-brand-500"
-              placeholder="Contoh: Menggunakan AI untuk menukar idea kepada bahan visual digital"
-            />
-          </div>
-
-          <!-- 3. LATAR -->
-          <div class="glass-card p-5 rounded-xl space-y-2 border border-slate-800 hover:border-slate-700 transition">
-            <label class="block text-xs font-bold uppercase tracking-wider text-brand-400 flex items-center gap-2">
-              <span>📍 3. LATAR</span>
-              <span class="text-[10px] text-slate-500 font-normal lowercase">(Where does it happen?)</span>
-            </label>
-            <input
-              type="text"
-              id="comp-latar"
-              class="w-full bg-slate-950/80 border border-slate-800 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:border-brand-500"
-              placeholder="Contoh: Studio pembelajaran digital moden"
-            />
-          </div>
-
-          <!-- 4. MOOD -->
-          <div class="glass-card p-5 rounded-xl space-y-2 border border-slate-800 hover:border-slate-700 transition">
-            <label class="block text-xs font-bold uppercase tracking-wider text-brand-400 flex items-center gap-2">
-              <span>✨ 4. MOOD</span>
-              <span class="text-[10px] text-slate-500 font-normal lowercase">(Audience feeling)</span>
-            </label>
-            <input
-              type="text"
-              id="comp-mood"
-              class="w-full bg-slate-950/80 border border-slate-800 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:border-brand-500"
-              placeholder="Contoh: Inspiring, confident, futuristic, warm"
-            />
-          </div>
-
-          <!-- 5. VISUAL STYLE -->
-          <div class="glass-card p-5 rounded-xl space-y-2 border border-slate-800 hover:border-slate-700 transition">
-            <label class="block text-xs font-bold uppercase tracking-wider text-brand-400 flex items-center gap-2">
-              <span>🎨 5. VISUAL STYLE</span>
-              <span class="text-[10px] text-slate-500 font-normal lowercase">(Look & feel)</span>
-            </label>
-            <input
-              type="text"
-              id="comp-style"
-              class="w-full bg-slate-950/80 border border-slate-800 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:border-brand-500"
-              placeholder="Contoh: Cinematic realistic, soft lighting, 8k render"
-            />
-          </div>
-
-          <!-- 6. SHOT -->
-          <div class="glass-card p-5 rounded-xl space-y-2 border border-slate-800 hover:border-slate-700 transition">
-            <label class="block text-xs font-bold uppercase tracking-wider text-brand-400 flex items-center gap-2">
-              <span>🎥 6. SHOT / CAMERA</span>
-              <span class="text-[10px] text-slate-500 font-normal lowercase">(Camera movement)</span>
-            </label>
-            <input
-              type="text"
-              id="comp-shot"
-              class="w-full bg-slate-950/80 border border-slate-800 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:border-brand-500"
-              placeholder="Contoh: Medium shot with slow pan right"
-            />
-          </div>
-
-          <!-- 7. DURATION -->
-          <div class="glass-card p-5 rounded-xl space-y-2 border border-slate-800 hover:border-slate-700 transition">
-            <label class="block text-xs font-bold uppercase tracking-wider text-brand-400 flex items-center gap-2">
-              <span>⏱️ 7. DURATION</span>
-              <span class="text-[10px] text-slate-500 font-normal lowercase">(Fixed duration)</span>
-            </label>
-            <div class="flex items-center gap-2 pt-1">
-              <div class="w-full py-2.5 px-4 rounded-lg text-sm font-semibold bg-brand-600/30 border border-brand-500/50 text-brand-300 flex items-center justify-between">
-                <span>10 Saat (Tetap)</span>
-                <span class="text-xs bg-brand-500/20 text-brand-300 px-2 py-0.5 rounded border border-brand-500/30">Standard Webinar</span>
-              </div>
-            </div>
-            <input type="hidden" id="comp-duration" value="10 seconds" />
-          </div>
-
-          <!-- 8. ORIENTATION -->
-          <div class="glass-card p-5 rounded-xl space-y-2 border border-slate-800 hover:border-slate-700 transition">
-            <label class="block text-xs font-bold uppercase tracking-wider text-brand-400 flex items-center gap-2">
-              <span>📐 8. ORIENTATION</span>
-              <span class="text-[10px] text-slate-500 font-normal lowercase">(Aspect ratio)</span>
-            </label>
-            <div class="flex items-center gap-2 pt-1">
-              <button onclick="setOrientation('16:9')" id="ori-169" class="flex-1 py-2 px-3 rounded-lg text-xs font-semibold bg-brand-600 border border-brand-500 text-white transition flex items-center justify-center gap-1.5">
-                <span class="w-4 h-2.5 border border-current rounded-sm"></span> 16:9 Landscape
-              </button>
-              <button onclick="setOrientation('9:16')" id="ori-916" class="flex-1 py-2 px-3 rounded-lg text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 transition flex items-center justify-center gap-1.5">
-                <span class="w-2.5 h-4 border border-current rounded-sm"></span> 9:16 Portrait
-              </button>
-            </div>
-            <input type="hidden" id="comp-orientation" value="16:9 landscape aspect ratio" />
-          </div>
-
-          <!-- 9. VOICE OVER / MESSAGE (Full Width) -->
-          <div class="glass-card p-5 rounded-xl space-y-2 border border-slate-800 hover:border-slate-700 transition md:col-span-2">
-            <div class="flex items-center justify-between">
-              <label class="block text-xs font-bold uppercase tracking-wider text-brand-400 flex items-center gap-2">
-                <span>🎙️ 9. VOICE OVER / MESSAGE</span>
-                <span class="text-[10px] text-slate-500 font-normal lowercase">(Penting: Sesuai untuk 10 saat, maks 15-18 perkataan)</span>
-              </label>
-              <span class="text-[11px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">Bahasa Asal Kekal</span>
-            </div>
-            <textarea
-              id="comp-vo"
-              rows="2"
-              class="w-full bg-slate-950/80 border border-slate-800 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:border-brand-500"
-              placeholder="“AI bukan sekadar alat, tapi rakan pembimbing yang menjadikan pembelajaran lebih bermakna.”"
-            ></textarea>
-          </div>
-
-        </div>
-
-        <!-- SECTION 4 — VISUAL LEARNING FLOW -->
-        <div class="my-8 p-6 rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 text-center space-y-4">
-          <p class="text-xs font-bold uppercase tracking-widest text-slate-400">ALIRAN PEMBELAJARAN WEBINAR</p>
-          
-          <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-2 text-xs font-semibold text-slate-200">
-            <div class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-brand-300 w-full sm:w-auto">
-              1. IDEA KASAR
-            </div>
-            <span class="text-slate-500 sm:rotate-0 rotate-90">➔</span>
-            <div class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-accent-300 w-full sm:w-auto">
-              2. BRAINSTORM AI
-            </div>
-            <span class="text-slate-500 sm:rotate-0 rotate-90">➔</span>
-            <div class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-emerald-300 w-full sm:w-auto">
-              3. KOMPONEN DETAIL
-            </div>
-            <span class="text-slate-500 sm:rotate-0 rotate-90">➔</span>
-            <div class="px-3 py-2 rounded-lg bg-brand-600 text-white font-bold shadow-md shadow-brand-500/20 w-full sm:w-auto">
-              4. FINAL VIDEO PROMPT
-            </div>
-          </div>
-
-          <div class="inline-block px-4 py-2 rounded-full bg-brand-500/10 border border-brand-500/20 text-brand-300 text-xs sm:text-sm font-medium mt-2">
-            💡 <strong>Nota Pembelajaran:</strong> “Prompt ialah hasil daripada idea yang telah dikembangkan.”
-          </div>
-        </div>
-
-        <!-- SECTION 5 — BUILD PROMPT BUTTON -->
-        <div class="pt-4 text-center">
-          <button
-            id="btn-build-prompt"
-            onclick="handleBuildPrompt()"
-            class="w-full sm:w-auto min-w-[280px] py-4 px-8 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-500 to-brand-600 hover:from-emerald-500 hover:to-brand-500 text-white font-bold text-base shadow-xl shadow-emerald-500/20 hover:shadow-emerald-500/35 transition-all duration-300 flex items-center justify-center gap-3 mx-auto cursor-pointer"
-          >
-            <span class="text-xl">🎬</span>
-            <span>BUILD MY PROMPT</span>
-          </button>
-        </div>
-
-      </section>
-
-      <!-- SECTION 6 — FINAL VIDEO PROMPT -->
-      <section id="section-final-prompt" class="hidden space-y-6 smooth-appear">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-4">
-          <div>
-            <div class="flex items-center gap-2 text-xs font-bold text-emerald-400 uppercase tracking-wider">
-              <span>Hasil Akhir</span>
-              <span>•</span>
-              <span>Langkah 3 dari 3</span>
-            </div>
-            <h3 class="text-xl sm:text-2xl font-bold text-white mt-1">
-              FINAL VIDEO PROMPT
-            </h3>
-          </div>
-          <span class="px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 text-slate-300 text-xs font-mono">
-            Bahasa Inggeris (Prompt) + Voice Over Asal
-          </span>
-        </div>
-
-        <!-- Output Box -->
-        <div class="glass-card-active rounded-2xl p-6 relative group space-y-4">
-          <div class="flex items-center justify-between pb-3 border-b border-slate-800/80">
-            <div class="flex items-center gap-2">
-              <span class="w-3 h-3 rounded-full bg-red-500/80"></span>
-              <span class="w-3 h-3 rounded-full bg-yellow-500/80"></span>
-              <span class="w-3 h-3 rounded-full bg-green-500/80"></span>
-              <span class="text-xs font-mono text-slate-400 ml-2">ai-video-generator-prompt.txt</span>
-            </div>
-            <button
-              onclick="copyPromptToClipboard()"
-              class="px-3.5 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-md shadow-brand-500/20"
-            >
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 002 2h2a2 2 0 002-2m0 0h2a2 2 0 002 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
-              <span>COPY PROMPT</span>
-            </button>
-          </div>
-
-          <div
-            id="final-prompt-output"
-            class="font-mono text-sm sm:text-base text-slate-200 leading-relaxed whitespace-pre-wrap selection:bg-brand-500/40 p-2 overflow-x-auto"
-          >
-            <!-- Generated Prompt text goes here -->
-          </div>
-        </div>
-
-        <!-- Action Control Buttons -->
-        <div class="flex flex-wrap items-center justify-center gap-3 pt-4">
-          <button
-            onclick="copyPromptToClipboard()"
-            class="px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold text-sm transition shadow-md shadow-brand-500/20 flex items-center gap-2"
-          >
-            <span>📋</span> COPY PROMPT
-          </button>
-
-          <button
-            onclick="scrollToSection('section-idea')"
-            class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-sm border border-slate-700 transition flex items-center gap-2"
-          >
-            <span>✏️</span> EDIT IDEA
-          </button>
-
-          <button
-            onclick="handleBrainstorm()"
-            class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-sm border border-slate-700 transition flex items-center gap-2"
-          >
-            <span>🔄</span> RE-BRAINSTORM
-          </button>
-
-          <button
-            onclick="startAgain()"
-            class="px-5 py-3 rounded-xl bg-slate-900 hover:bg-red-950/40 text-slate-400 hover:text-red-400 font-medium text-sm border border-slate-800 hover:border-red-800/50 transition flex items-center gap-2"
-          >
-            <span>🚀</span> START AGAIN
-          </button>
-        </div>
-      </section>
-
-    </main>
-
-    <!-- FOOTER -->
-    <footer class="border-t border-slate-800/80 bg-slate-950 py-8 mt-16 text-center">
-      <div class="max-w-4xl mx-auto px-4 space-y-3">
-        <p class="text-sm font-semibold text-slate-300 italic tracking-wide">
-          “Good prompts don’t begin with more words.<br class="sm:hidden"/> They begin with clearer ideas.”
-        </p>
-        <p class="text-xs text-slate-500">
-          Disediakan Khas untuk Webinar AI Video Creation • Boleh digunakan secara percuma
-        </p>
-      </div>
-    </footer>
-  </div>
-
-  <!-- JAVASCRIPT LOGIC -->
-  <script>
-
-    // Sample preset ideas for fast webinar presentation
-    const SAMPLE_IDEAS = {
-      1: "Saya nak buat video tentang seorang pensyarah yang menggunakan AI untuk menjadikan pembelajaran lebih menarik.",
-      2: "Video menunjukkan seorang barista di kedai kopi bertemakan cyberpunk masa hadapan sedang menyediakan kopi bercahaya neon.",
-      3: "Video usahawan wanita muda yang memodenkan seni batik tradisional Malaysia menggunakan cetakan digital terkini.",
-      4: "Kanak-kanak lelaki melihat bintang di biliknya, kemudian biliknya berubah secara ajaib menjadi ruang angkasa lepas."
-    };
-
-    // State management
-    let state = {
-      userIdea: '',
-      breakdown: {
-        watak: '',
-        aksi: '',
-        latar: '',
-        mood: '',
-        style: '',
-        shot: '',
-        duration: '10 seconds',
-        orientation: '16:9 landscape aspect ratio',
-        vo: ''
-      },
-      finalPrompt: ''
-    };
-
-    function setSampleIdea(id) {
-      const input = document.getElementById('user-idea-input');
-      input.value = SAMPLE_IDEAS[id] || '';
-      input.focus();
-      showToast('Contoh idea dimuatkan!');
-    }
-
-    function setOrientation(ori) {
-      if (ori === '16:9') {
-        document.getElementById('ori-169').className = "flex-1 py-2 px-3 rounded-lg text-xs font-semibold bg-brand-600 border border-brand-500 text-white transition flex items-center justify-center gap-1.5";
-        document.getElementById('ori-916').className = "flex-1 py-2 px-3 rounded-lg text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 transition flex items-center justify-center gap-1.5";
-        state.breakdown.orientation = '16:9 landscape aspect ratio';
-      } else {
-        document.getElementById('ori-169').className = "flex-1 py-2 px-3 rounded-lg text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 transition flex items-center justify-center gap-1.5";
-        document.getElementById('ori-916').className = "flex-1 py-2 px-3 rounded-lg text-xs font-semibold bg-brand-600 border border-brand-500 text-white transition flex items-center justify-center gap-1.5";
-        state.breakdown.orientation = '9:16 vertical portrait aspect ratio';
-      }
-      document.getElementById('comp-orientation').value = state.breakdown.orientation;
-    }
-
-    function showToast(msg, isError = false) {
-      const toast = document.getElementById('toast');
-      const toastMsg = document.getElementById('toast-msg');
-      const toastIcon = document.getElementById('toast-icon');
-
-      toastMsg.innerText = msg;
-      if (isError) {
-        toastIcon.className = "w-5 h-5 text-red-400";
-        toastIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>`;
-      } else {
-        toastIcon.className = "w-5 h-5 text-emerald-400";
-        toastIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>`;
-      }
-
-      toast.classList.remove('opacity-0', 'translate-y-[-20px]', 'pointer-events-none');
-      toast.classList.add('opacity-100', 'translate-y-0');
-
-      setTimeout(() => {
-        toast.classList.remove('opacity-100', 'translate-y-0');
-        toast.classList.add('opacity-0', 'translate-y-[-20px]', 'pointer-events-none');
-      }, 3000);
-    }
-
-    function scrollToSection(id) {
-      const el = document.getElementById(id);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }
-
-
-    async function handleBrainstorm() {
-      const ideaInput = document.getElementById('user-idea-input').value.trim();
-
-      if (!ideaInput) {
-        showToast('Sila masukkan idea video anda terlebih dahulu!', true);
-        document.getElementById('user-idea-input').focus();
-        return;
-      }
-
-      state.userIdea = ideaInput;
-
-      // Loading state UI
-      const btn = document.getElementById('btn-brainstorm');
-      const btnText = document.getElementById('btn-brainstorm-text');
-      const btnIcon = document.getElementById('btn-brainstorm-icon');
-
-      btn.disabled = true;
-      btnText.innerText = 'AI SEDANG MENGEMBANGKAN IDEA...';
-      btnIcon.innerHTML = `<svg class="w-5 h-5 animate-spin text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>`;
-
-      try {
-        const result = await fetchAIBrainstorm(ideaInput);
-        populateBreakdownFields(result);
-
-        // Show section 3
-        const secBreakdown = document.getElementById('section-breakdown');
-        secBreakdown.classList.remove('hidden');
-        scrollToSection('section-breakdown');
-
-        showToast('Idea berjaya dikembangkan!');
-      } catch (err) {
-        console.warn('API fetch error, using intelligent fallback expansion:', err);
-        const fallback = generateIntelligentFallback(ideaInput);
-        populateBreakdownFields(fallback);
-
-        const secBreakdown = document.getElementById('section-breakdown');
-        secBreakdown.classList.remove('hidden');
-        scrollToSection('section-breakdown');
-
-        showToast('Idea dikembangkan!');
-      } finally {
-        btn.disabled = false;
-        btnText.innerText = 'BRAINSTORM MY IDEA';
-        btnIcon.innerText = '✨';
-      }
-    }
-
-    // Call Gemini API with Structured Schema Output
-    async function fetchAIBrainstorm(userIdea) {
-      const apiKey = ""; // API Key supplied by runtime environment
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-      const systemPrompt = `You are a creative AI video prompt expert for a beginner webinar.
-Your task is to analyze a simple user video idea and intelligently develop it into rich visual components.
-Do NOT just copy the sentence verbatim into different fields. Expand it naturally.
-Fields to return:
-1. watak: Character description (Who/what appears? Add realistic human detail, gender or cultural setting if relevant)
-2. aksi: Action description (What happens step by step?)
-3. latar: Setting (Where does the scene take place? Lighting/environment)
-4. mood: Emotion/Atmosphere (e.g. inspiring, curious, cinematic)
-5. visual_style: Overall look (e.g. Cinematic realistic, 8k resolution, soft ambient lighting)
-6. shot: Recommended camera shot & movement (e.g. Medium shot, slow tracking camera)
-7. voice_over: CRITICAL RULE: Must be a VERY SHORT, concise, impact voice-over script (MAXIMUM 12-18 WORDS total) in the user's original language (Malay or English). It MUST be short enough to be spoken naturally within a 10-second video clip. Keep it inspiring and human.`;
-
-      const payload = {
-        contents: [
-          {
-            role: "user",
-            parts: [{ text: `User's Rough Video Idea: "${userIdea}"` }]
-          }
-        ],
-        systemInstruction: {
-          parts: [{ text: systemPrompt }]
-        },
-        generationConfig: {
-          responseMimeType: "application/json",
-          responseSchema: {
-            type: "OBJECT",
-            properties: {
-              watak: { type: "STRING" },
-              aksi: { type: "STRING" },
-              latar: { type: "STRING" },
-              mood: { type: "STRING" },
-              visual_style: { type: "STRING" },
-              shot: { type: "STRING" },
-              voice_over: { type: "STRING" }
-            },
-            required: ["watak", "aksi", "latar", "mood", "visual_style", "shot", "voice_over"]
-          }
-        }
-      };
-
-      const response = await fetchWithRetry(apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-
-      const data = await response.json();
-      const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      
-      if (!rawJson) {
-        throw new Error("Invalid response format from Gemini API");
-      }
-
-      return JSON.parse(rawJson);
-    }
-
-    // Exponential Backoff helper
-    async function fetchWithRetry(url, options, retries = 2, backoff = 1000) {
-      try {
-        const res = await fetch(url, options);
-        if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-        return res;
-      } catch (err) {
-        if (retries > 0) {
-          await new Promise(r => setTimeout(r, backoff));
-          return fetchWithRetry(url, options, retries - 1, backoff * 2);
-        }
-        throw err;
-      }
-    }
-
-
-    function generateIntelligentFallback(idea) {
-      const lower = idea.toLowerCase();
-
-      if (lower.includes('pensyarah') || lower.includes('guru') || lower.includes('ajar') || lower.includes('pendidikan')) {
-        return {
-          watak: "Pensyarah TVET wanita Muslimah berpakaian kemas dan profesional",
-          aksi: "Menggunakan peranti pintar bertukar menjadi visual interaktif digital di udara semasa menerangkan konsep",
-          latar: "Studio pembelajaran digital moden dengan pencahayaan lembut dan skrin holografik",
-          mood: "Inspiring, confident, warm, innovative",
-          visual_style: "Cinematic realistic, ultra-detailed textures, clean modern aesthetic",
-          shot: "Medium close-up shot with subtle camera panning to reveal digital elements",
-          voice_over: "“AI bukan sekadar alat, tapi rakan pembimbing pembelajaran masa hadapan.”"
+<body class="bg-brandBg text-brandNavy min-h-screen selection:bg-brandOrange-light selection:text-brandOrange-dark pb-20">
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const callGeminiAPI = async (promptText, systemPrompt, jsonSchema = null) => {
+            const apiKey = ""; // Runtime key provided by platform environment if present
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: promptText }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            if (jsonSchema) {
+                payload.generationConfig = {
+                    responseMimeType: "application/json",
+                    responseSchema: jsonSchema
+                };
+            }
+
+            const delays = [1000, 2000, 4000];
+            for (let i = 0; i <= delays.length; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP Error ${response.status}`);
+                    const result = await response.json();
+                    return result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                } catch (err) {
+                    if (i === delays.length) throw err;
+                    await new Promise(res => setTimeout(res, delays[i]));
+                }
+            }
         };
-      } else if (lower.includes('kopi') || lower.includes('barista') || lower.includes('kafe')) {
-        return {
-          watak: "Barista muda yang fokus dan teliti memakai apron gaya studio",
-          aksi: "Menyediakan bancuhan kopi drip dengan asap halus naik perlahan-lahan di atas meja studio",
-          latar: "Kafe estetik bercahaya malap dengan tingkap kaca besar menampakkan suasana pagi",
-          mood: "Calm, cozy, aesthetic, reflective",
-          visual_style: "Moody cinematic lighting, shallow depth of field, warm color grading",
-          shot: "Close-up shot of hands crafting the coffee with smooth slow-motion camera drift",
-          voice_over: "“Setiap cawan perlukan ketelitian, seperti idea hebat yang kita bina.”"
+
+        // Fallback outcome generator tailored by videoType and intention
+        const generateFallbackOutcomes = (intention, videoType) => {
+            const isEdu = videoType === "Instructional";
+            if (isEdu) {
+                return [
+                    { category: "UNDERSTAND", text: "Penonton faham konsep utama yang disampaikan secara tepat dalam masa 10 saat tanpa kekeliruan." },
+                    { category: "REALISE", text: "Penonton sedar bahawa kaedah PdP ini memudahkan pemahaman topik yang rumit." },
+                    { category: "FEEL", text: "Penonton rasa teruja dan tertarik untuk mempelajari topik ini dengan lebih mendalam." },
+                    { category: "BELIEVE", text: "Penonton percaya bahawa penyampaian visual berkualiti tinggi menjadikan pembelajaran lebih efektif." },
+                    { category: "DO", text: "Penonton terdorong untuk mencuba atau mengaplikasikan langkah pembelajaran yang ditunjukkan." }
+                ];
+            }
+            return [
+                { category: "UNDERSTAND", text: "Penonton faham bahawa mesej utama video ini bermula dengan idea yang jelas dan penuh bermakna." },
+                { category: "REALISE", text: "Penonton sedar emosi dan nilai utama yang cuba disampaikan melalui visual scene ini." },
+                { category: "FEEL", text: "Penonton rasa diinspirasikan dan tersentuh dengan suasana visual yang dipersembahkan." },
+                { category: "BELIEVE", text: "Penonton percaya kepada mesej utama dan kualiti penceritaan visual yang profesional." },
+                { category: "DO", text: "Penonton terdorong untuk berkongsi atau mengambil tindakan susulan selepas menonton." }
+            ];
         };
-      } else if (lower.includes('batik') || lower.includes('art') || lower.includes('lukis') || lower.includes('kraf')) {
-        return {
-          watak: "Pereka kraf tempatan yang bersemangat dan versatil",
-          aksi: "Memadukan lakaran lukisan tradisional dengan perisian reka bentuk digital pada skrin tablet",
-          latar: "Atelier studio kreatif bercahaya semula jadi dari tingkap bumbung",
-          mood: "Creative, passionate, elegant, proud",
-          visual_style: "Vibrant art style, crisp focus, rich colors and textures",
-          shot: "Over-the-shoulder shot panning smoothly into a front-facing warm smile",
-          voice_over: "“Apabila tradisi disuntik teknologi, lahirlah karya seni luar biasa.”"
+
+        // Fallback scene generator
+        const generateFallbackScenes = (intention, outcome, videoType) => {
+            const isEdu = videoType === "Instructional";
+            if (isEdu) {
+                return [
+                    {
+                        title: "Visualisasi Konsep Interaktif",
+                        description: "Pengajar menunjukkan rajah digital di papan pintar yang berkembang secara dinamik menjadi simulasi 3D lengkap dengan mesej penutup yang jelas."
+                    },
+                    {
+                        title: "Demonstrasi Langkah Demi Langkah",
+                        description: "Tangan demonstrator menyusun elemen teras dengan kemas di atas meja kerja, diikuti kemunculan grafik ringkasan jawapan yang memuaskan."
+                    },
+                    {
+                        title: "Perbandingan Sebelum & Selepas",
+                        description: "Kamera membuat gerakan push-in memaparkan perubahan kaedah lama kepada kaedah AI moden yang jauh lebih pantas dan teratur."
+                    },
+                    {
+                        title: "Simulasi Realiti Maya",
+                        description: "Pengajar menyentuh antara muka maya yang memancarkan grafik penjelasan lengkap, memberikan pemahaman terus dalam 10 saat."
+                    },
+                    {
+                        title: "Kesimpulan Mesej PdP",
+                        description: "Close-up reaksi pengajar yang tersenyum yakin sambil menunjuk ke skrin ringkasan modul pembelajaran yang sudah siap sepenuhnya."
+                    }
+                ];
+            }
+            return [
+                {
+                    title: "Transformasi Idea Visual",
+                    description: "Di studio kreatif, seorang pencipta kandungan memegang kad 'IDEA' cerah yang berkembang menjadi paparan visual animasi memukau."
+                },
+                {
+                    title: "Penceritaan Suasana Inspirasi",
+                    description: "Kamera bergerak perlahan memaparkan watak utama tersenyum di bawah pencahayaan pagi yang hangat, menyampaikan mesej teras dengan penuh keyakinan."
+                },
+                {
+                    title: "Detik Perubahan Visual",
+                    description: "Satu garisan asas berubah secara dinamik menjadi arca visual berkualiti tinggi yang menyempurnakan cerita dalam masa 10 saat."
+                },
+                {
+                    title: "Fokus Mesej & Emosi",
+                    description: "Watak berinteraksi dengan elemen visual utama, lalu memberi pandangan penuh makna ke kamera untuk melengkapkan penceritaan."
+                },
+                {
+                    title: "Visual Penutup Berimpak",
+                    description: "Reaksi muka berpuas hati diikuti tayangan visual studio yang kemas dan berstruktur lengkap."
+                }
+            ];
         };
-      } else {
-        return {
-          watak: "Seorang individu kreatif yang berpandangan jauh dan penuh azam",
-          aksi: "Melakar konsep visual pada pad digital yang kemudian berkembang menjadi gambaran bergerak di hadapannya",
-          latar: "Ruang kerja studio moden berkaca dengan sinaran cahaya matahari pagi",
-          mood: "Inspiring, hopeful, energetic, polished",
-          visual_style: "Cinematic realistic, 8k resolution, photorealistic lighting, sleek",
-          shot: "Medium shot starting on the character's expression then slowly zooming out",
-          voice_over: "“Video hebat bermula daripada satu idea yang jelas dan berani.”"
-        };
-      }
-    }
 
-    function populateBreakdownFields(data) {
-      document.getElementById('comp-watak').value = data.watak || '';
-      document.getElementById('comp-aksi').value = data.aksi || '';
-      document.getElementById('comp-latar').value = data.latar || '';
-      document.getElementById('comp-mood').value = data.mood || '';
-      document.getElementById('comp-style').value = data.visual_style || '';
-      document.getElementById('comp-shot').value = data.shot || '';
-      document.getElementById('comp-vo').value = data.voice_over || '';
+        function App() {
+            const [currentStep, setCurrentStep] = useState(1);
+            
+            // Step 1: Intention & Video Type
+            const [videoType, setVideoType] = useState("Instructional"); 
+            const [intention, setIntention] = useState("Saya mahu sampaikan bahawa video AI yang baik bermula dengan idea yang jelas, bukan prompt.");
+            const [isGeneratingOutcomes, setIsGeneratingOutcomes] = useState(false);
 
-      // Always fix duration to 10 seconds
-      document.getElementById('comp-duration').value = '10 seconds';
-      document.getElementById('comp-orientation').value = state.breakdown.orientation;
-    }
+            // Step 2: Audience Outcomes
+            const [outcomes, setOutcomes] = useState([]);
+            const [selectedOutcomeIndex, setSelectedOutcomeIndex] = useState(null);
+            const [selectedOutcomeText, setSelectedOutcomeText] = useState("");
+            const [editingOutcomeIndex, setEditingOutcomeIndex] = useState(null);
+            const [tempEditingOutcome, setTempEditingOutcome] = useState("");
 
+            // Step 3: Scene Directions
+            const [isGeneratingScenes, setIsGeneratingScenes] = useState(false);
+            const [scenes, setScenes] = useState([]);
+            const [selectedSceneIndex, setSelectedSceneIndex] = useState(null);
+            const [selectedSceneText, setSelectedSceneText] = useState("");
+            const [editingSceneIndex, setEditingSceneIndex] = useState(null);
+            const [tempEditingScene, setTempEditingScene] = useState("");
 
-    function handleBuildPrompt() {
-      // Gather latest inputs from breakdown cards
-      const watak = document.getElementById('comp-watak').value.trim();
-      const aksi = document.getElementById('comp-aksi').value.trim();
-      const latar = document.getElementById('comp-latar').value.trim();
-      const mood = document.getElementById('comp-mood').value.trim();
-      const style = document.getElementById('comp-style').value.trim();
-      const shot = document.getElementById('comp-shot').value.trim();
-      const duration = '10 seconds';
-      const orientation = document.getElementById('comp-orientation').value.trim() || '16:9 landscape aspect ratio';
-      const vo = document.getElementById('comp-vo').value.trim();
+            // Step 4: Creative Decisions
+            const [character, setCharacter] = useState("");
+            const [action, setAction] = useState("");
+            const [setting, setSetting] = useState("");
+            const [mood, setMood] = useState("Inspirational");
+            const [visualStyle, setVisualStyle] = useState("Cinematic realistic");
+            const [cameraShot, setCameraShot] = useState("Medium Shot");
+            const [shotReason, setShotReason] = useState("");
 
-      // Ensure English characterizations for main prompt generator engine compatibility while keeping VO in Malay
-      const promptText = `Create a ${duration} cinematic video in ${orientation}.
+            const [isSuggestingWatak, setIsSuggestingWatak] = useState(false);
+            const [isSuggestingLatar, setIsSuggestingLatar] = useState(false);
+            const [isSuggestingShot, setIsSuggestingShot] = useState(false);
+
+            // Step 5: Voice / Dialogue
+            const [voiceType, setVoiceType] = useState("Voice Over"); // Voice Over, Character Dialogue, No Voice
+            const [voiceLanguage, setVoiceLanguage] = useState("Bahasa Melayu");
+            const [voiceTone, setVoiceTone] = useState("Conversational");
+            const [voiceText, setVoiceText] = useState("Video yang kuat tidak bermula dengan prompt. Ia bermula dengan idea yang jelas.");
+            const [voiceSuggestions, setVoiceSuggestions] = useState([]);
+            const [isSuggestingVO, setIsSuggestingVO] = useState(false);
+
+            // Step 6: Review & Idea Summary
+            const [ideaSceneSummary, setIdeaSceneSummary] = useState("");
+
+            // Step 7: Final Video Prompt
+            const [isGeneratingPrompt, setIsGeneratingPrompt] = useState(false);
+            const [finalPrompt, setFinalPrompt] = useState("");
+            const [toastMessage, setToastMessage] = useState("");
+
+            // Cascading Alert state
+            const [showCascadeWarning, setShowCascadeWarning] = useState(false);
+
+            // Toast Notification
+            const showToast = (msg) => {
+                setToastMessage(msg);
+                setTimeout(() => setToastMessage(""), 3500);
+            };
+
+            // Scroll helper
+            const scrollToSection = (id) => {
+                setTimeout(() => {
+                    const el = document.getElementById(id);
+                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 150);
+            };
+
+            const handleFetchOutcomes = async () => {
+                if (!intention.trim()) {
+                    showToast("Sila masukkan Intention terlebih dahulu!");
+                    return;
+                }
+                setIsGeneratingOutcomes(true);
+                setCurrentStep(2);
+                scrollToSection("step-2-section");
+
+                const systemPrompt = `
+You are an expert narrative strategist for single-scene 10-second video creation.
+Video Type: ${videoType === "Instructional" ? "Instructional / Educational (PdP)" : "Creative / Storytelling"}
+Generate 5 distinct Audience Outcomes based on the user's creative Intention.
+Each outcome MUST reflect what the audience will UNDERSTAND, REALISE, FEEL, BELIEVE, or DO after watching the complete 10-second standalone video.
+Make outcomes clear, short, concise, natural, and written in Bahasa Melayu.
+                `;
+
+                const userPrompt = `INTENTION: "${intention}"`;
+
+                const jsonSchema = {
+                    type: "ARRAY",
+                    items: {
+                        type: "OBJECT",
+                        properties: {
+                            category: { type: "STRING", description: "Category name: UNDERSTAND, REALISE, FEEL, BELIEVE, or DO" },
+                            text: { type: "STRING", description: "Detailed audience outcome statement in Malay" }
+                        },
+                        required: ["category", "text"]
+                    }
+                };
+
+                try {
+                    const res = await callGeminiAPI(userPrompt, systemPrompt, jsonSchema);
+                    if (res) {
+                        const parsed = JSON.parse(res);
+                        setOutcomes(parsed);
+                    } else {
+                        setOutcomes(generateFallbackOutcomes(intention, videoType));
+                    }
+                } catch (e) {
+                    setOutcomes(generateFallbackOutcomes(intention, videoType));
+                } finally {
+                    setIsGeneratingOutcomes(false);
+                }
+            };
+
+            // Select Outcome
+            const handleSelectOutcome = (index, text) => {
+                setSelectedOutcomeIndex(index);
+                setSelectedOutcomeText(text);
+                if (currentStep < 3) {
+                    setCurrentStep(3);
+                    handleFetchScenes(text);
+                } else if (currentStep >= 3) {
+                    setShowCascadeWarning(true);
+                }
+            };
+
+            // Save edited Outcome
+            const handleSaveEditedOutcome = (idx) => {
+                const updated = [...outcomes];
+                updated[idx].text = tempEditingOutcome;
+                setOutcomes(updated);
+                if (selectedOutcomeIndex === idx) {
+                    setSelectedOutcomeText(tempEditingOutcome);
+                    if (currentStep >= 3) {
+                        setShowCascadeWarning(true);
+                    }
+                }
+                setEditingOutcomeIndex(null);
+                showToast("Outcome berjaya dikemas kini ✓");
+            };
+
+            const handleFetchScenes = async (anchorOutcome = selectedOutcomeText) => {
+                setIsGeneratingScenes(true);
+                setCurrentStep(3);
+                scrollToSection("step-3-section");
+
+                const systemPrompt = `
+You are a video director specializing in SINGLE-SCENE 10-second videos.
+CRITICAL RULE:
+- Must be ONE COMPLETE STANDALONE SCENE (10 seconds, 16:9).
+- NOT a cliffhanger or unfinished trailer. Must have a clear beginning -> visual change -> satisfying resolution/message within 10s.
+- Video Purpose: ${videoType === "Instructional" ? "Instructional / Educational" : "Creative / Storytelling"}
+- Written in natural Bahasa Melayu.
+                `;
+
+                const userPrompt = `
+INTENTION: "${intention}"
+SELECTED AUDIENCE OUTCOME: "${anchorOutcome}"
+                `;
+
+                const jsonSchema = {
+                    type: "ARRAY",
+                    items: {
+                        type: "OBJECT",
+                        properties: {
+                            title: { type: "STRING", description: "Short catchy title for the scene" },
+                            description: { type: "STRING", description: "Complete visual description of what happens in the 10s scene without cliffhangers" }
+                        },
+                        required: ["title", "description"]
+                    }
+                };
+
+                try {
+                    const res = await callGeminiAPI(userPrompt, systemPrompt, jsonSchema);
+                    if (res) {
+                        const parsed = JSON.parse(res);
+                        setScenes(parsed);
+                    } else {
+                        setScenes(generateFallbackScenes(intention, anchorOutcome, videoType));
+                    }
+                } catch (e) {
+                    setScenes(generateFallbackScenes(intention, anchorOutcome, videoType));
+                } finally {
+                    setIsGeneratingScenes(false);
+                }
+            };
+
+            const handleSelectScene = (index, description) => {
+                setSelectedSceneIndex(index);
+                setSelectedSceneText(description);
+                
+                // Auto-fill action from chosen scene
+                setAction(description);
+
+                // Auto infer Watak, Latar, Mood, Style based on chosen scene
+                inferCreativeDecisionsForScene(description);
+
+                if (currentStep < 4) {
+                    setCurrentStep(4);
+                    scrollToSection("step-4-section");
+                }
+                showToast("Scene direction dipilih & elemen kreatif disesuaikan ✓");
+            };
+
+            // Save edited Scene
+            const handleSaveEditedScene = (idx) => {
+                const updated = [...scenes];
+                updated[idx].description = tempEditingScene;
+                setScenes(updated);
+                if (selectedSceneIndex === idx) {
+                    setSelectedSceneText(tempEditingScene);
+                    setAction(tempEditingScene);
+                }
+                setEditingSceneIndex(null);
+                showToast("Scene dikemas kini ✓");
+            };
+
+            // Helper to infer Watak, Latar, Mood dynamically from selected scene
+            const inferCreativeDecisionsForScene = async (sceneDesc) => {
+                const systemPrompt = `
+Infer suitable Character (Watak) and Setting (Latar) for a 10-second video scene.
+Be specific and relevant to the scene description. Written in Bahasa Melayu.
+                `;
+                const userPrompt = `SCENE: "${sceneDesc}"\nINTENTION: "${intention}"`;
+
+                const jsonSchema = {
+                    type: "OBJECT",
+                    properties: {
+                        watak: { type: "STRING", description: "Description of character suited for this exact scene" },
+                        latar: { type: "STRING", description: "Description of setting/location suited for this scene" },
+                        mood: { type: "STRING", description: "Primary mood word e.g., Inspirational, Professional, Cheerful, Calm, Energetic" }
+                    },
+                    required: ["watak", "latar", "mood"]
+                };
+
+                try {
+                    const res = await callGeminiAPI(userPrompt, systemPrompt, jsonSchema);
+                    if (res) {
+                        const parsed = JSON.parse(res);
+                        if (parsed.watak) setCharacter(parsed.watak);
+                        if (parsed.latar) setSetting(parsed.latar);
+                        if (parsed.mood) setMood(parsed.mood);
+                    } else {
+                        fallbackInferDecisions(sceneDesc);
+                    }
+                } catch (e) {
+                    fallbackInferDecisions(sceneDesc);
+                }
+            };
+
+            const fallbackInferDecisions = (sceneDesc) => {
+                if (videoType === "Instructional") {
+                    setCharacter("Pengajar / Pendidik berdedikasi berpakaian kemas dan mesra");
+                    setSetting("Ruang pembelajaran digital moden dengan skrin interaktif");
+                    setMood("Professional");
+                } else {
+                    setCharacter("Individu / Pencipta kandungan kreatif yang berkeyakinan");
+                    setSetting("Studio kreatif minimalis dengan pencahayaan semula jadi");
+                    setMood("Inspirational");
+                }
+            };
+
+            const handleSuggestWatak = async () => {
+                setIsSuggestingWatak(true);
+                const systemPrompt = "Suggest 1 specific, suitable character description (in Bahasa Melayu) for this video scene.";
+                const userPrompt = `SCENE: "${selectedSceneText}"\nINTENTION: "${intention}"`;
+                try {
+                    const res = await callGeminiAPI(userPrompt, systemPrompt);
+                    if (res) setCharacter(res.replace(/^["']|["']$/g, '').trim());
+                } catch (e) {
+                    showToast("Gagal menjana cadangan watak.");
+                } finally {
+                    setIsSuggestingWatak(false);
+                }
+            };
+
+            const handleSuggestLatar = async () => {
+                setIsSuggestingLatar(true);
+                const systemPrompt = "Suggest 1 specific, visually clean setting/location description (in Bahasa Melayu) for this video scene.";
+                const userPrompt = `SCENE: "${selectedSceneText}"\nINTENTION: "${intention}"`;
+                try {
+                    const res = await callGeminiAPI(userPrompt, systemPrompt);
+                    if (res) setSetting(res.replace(/^["']|["']$/g, '').trim());
+                } catch (e) {
+                    showToast("Gagal menjana cadangan latar.");
+                } finally {
+                    setIsSuggestingLatar(false);
+                }
+            };
+
+            const handleSuggestShot = async () => {
+                setIsSuggestingShot(true);
+                const systemPrompt = `
+Suggest the best single camera shot (Wide Shot, Medium Shot, Close-up, Over-the-Shoulder, POV, Tracking Shot, Slow Push-in, Static Shot) for a 10-second standalone video scene.
+Provide a concise reason in Bahasa Melayu (maximum 15 words).
+                `;
+
+                const userPrompt = `
+AUDIENCE OUTCOME: "${selectedOutcomeText}"
+SCENE DIRECTION: "${selectedSceneText}"
+ACTION: "${action}"
+                `;
+
+                const jsonSchema = {
+                    type: "OBJECT",
+                    properties: {
+                        shot: { type: "STRING" },
+                        reason: { type: "STRING" }
+                    },
+                    required: ["shot", "reason"]
+                };
+
+                try {
+                    const res = await callGeminiAPI(userPrompt, systemPrompt, jsonSchema);
+                    if (res) {
+                        const parsed = JSON.parse(res);
+                        setCameraShot(parsed.shot || "Medium Shot");
+                        setShotReason(parsed.reason || "Cukup dekat untuk ekspresi sambil mengekalkan visual persekitaran.");
+                    } else {
+                        setCameraShot("Medium Shot");
+                        setShotReason("Cukup dekat untuk melihat reaksi muka sambil mengekalkan latar belakang.");
+                    }
+                } catch (e) {
+                    setCameraShot("Medium Shot");
+                    setShotReason("Sangat seimbang untuk menonjolkan emosi dan latar belakang.");
+                } finally {
+                    setIsSuggestingShot(false);
+                }
+            };
+
+            const handleCompleteCreativeDecisions = () => {
+                setCurrentStep(5);
+                scrollToSection("step-5-section");
+            };
+
+            const handleSuggestVO = async () => {
+                if (voiceType === "No Voice") return;
+                setIsSuggestingVO(true);
+
+                const isDialogue = voiceType === "Character Dialogue";
+
+                const systemPrompt = `
+You are a professional scriptwriter for 10-second standalone videos.
+Generate 3 short, natural, conversational lines for ${isDialogue ? "Character Dialogue (spoken directly to camera by character)" : "Voice Over Narration (spoken by off-screen narrator)"}.
+CRITICAL TIMING & LENGTH RULE:
+- Exactly 12 to 20 words (STRICTLY fits 10 seconds speaking time).
+- Complete sentence with a clear message, no truncated thoughts.
+- Language: ${voiceLanguage}, Tone: ${voiceTone}.
+                `;
+
+                const userPrompt = `
+INTENTION: "${intention}"
+AUDIENCE OUTCOME: "${selectedOutcomeText}"
+SCENE DIRECTION: "${selectedSceneText}"
+ACTION: "${action}"
+VOICE TYPE: "${voiceType}"
+                `;
+
+                const jsonSchema = {
+                    type: "ARRAY",
+                    items: { type: "STRING" }
+                };
+
+                try {
+                    const res = await callGeminiAPI(userPrompt, systemPrompt, jsonSchema);
+                    if (res) {
+                        const parsed = JSON.parse(res);
+                        setVoiceSuggestions(parsed);
+                        if (parsed.length > 0) setVoiceText(parsed[0]);
+                    } else {
+                        const fallbackVO = [
+                            "Video yang kuat tidak bermula dengan prompt. Ia bermula dengan idea yang jelas.",
+                            "Bila idea anda jelas, pembinaan prompt video menjadi jauh lebih mudah dan pantas.",
+                            "Mula dengan mesej yang anda mahu sampaikan, biarkan AI menyusun visualnya."
+                        ];
+                        setVoiceSuggestions(fallbackVO);
+                        setVoiceText(fallbackVO[0]);
+                    }
+                } catch (e) {
+                    const fallbackVO = ["Video bermula dengan idea yang berimpak, bukan dengan susunan kata kunci."];
+                    setVoiceSuggestions(fallbackVO);
+                    setVoiceText(fallbackVO[0]);
+                } finally {
+                    setIsSuggestingVO(false);
+                }
+            };
+
+            const handleProceedToReview = () => {
+                const voTextDesc = voiceType === 'No Voice' 
+                    ? 'tanpa sebarang suara latar (penceritaan visual sepenuhnya)' 
+                    : voiceType === 'Voice Over' 
+                        ? `suara pencerita luar skrin (Voice Over): "${voiceText}"` 
+                        : `dialog terus watak ke kamera: "${voiceText}"`;
+
+                const summary = `Mensejkan "${intention}". Scene ini menampilkan ${character ? character : "watak utama"} berlatarkan ${setting ? setting : "studio moden"}, di mana ${action ? action : "aksi berjalan secara teratur"}. Visual dipersembahkan dalam gaya ${visualStyle} berserta mood ${mood} melalui syot ${cameraShot}, serta diiringi oleh ${voTextDesc}. Gabungan ini direka untuk memastikan penonton mencapai outcome: "${selectedOutcomeText}".`;
+                
+                setIdeaSceneSummary(summary);
+                setCurrentStep(6);
+                scrollToSection("step-6-section");
+            };
+
+            const handleGenerateFinalPrompt = async (isRegenerate = false) => {
+                setIsGeneratingPrompt(true);
+                setCurrentStep(7);
+                scrollToSection("step-7-section");
+
+                const systemPrompt = `
+You are a world-class prompt engineer for AI video generators (Runway Gen-3, Luma Dream Machine, Sora, Kling AI).
+Combine all creative decisions into ONE polished, structured, highly descriptive prompt in ENGLISH.
+
+CRITICAL INSTRUCTIONS:
+1. Entire prompt must be in ENGLISH, EXCEPT for the VOICE OVER / DIALOGUE section.
+2. Keep VOICE OVER / DIALOGUE verbatim in its chosen language ("${voiceLanguage}"). Do NOT translate user's VO text.
+3. Explicitly state that this is a SINGLE COMPLETE STANDALONE 10-SECOND SCENE with a clear beginning, middle action, and satisfying visual resolution (NO cliffhangers).
+4. Clearly distinguish between Voice Over (Off-screen narrator, no lip-sync needed) vs Character Dialogue (Character speaking directly on-screen with lip-sync).
+5. Structure the prompt clearly:
+   - VIDEO FORMAT: Cinematic 16:9 aspect ratio, 10 seconds duration (Single complete standalone scene).
+   - CHARACTER: ...
+   - LOCATION / SETTING: ...
+   - ACTION & PROGRESSION (0-10s): ...
+   - CAMERA & MOOD: ...
+   - LIGHTING & VISUAL STYLE: ...
+   - KEY MESSAGE / INTENTION: ...
+   - ${voiceType === 'Character Dialogue' ? 'CHARACTER DIALOGUE (ON-SCREEN LIP-SYNC)' : 'VOICE OVER NARRATION (OFF-SCREEN)'}: ...
+   - CONSTRAINTS: Natural human movement, realistic body proportions, clean framing, complete self-contained 10s visual story without cliffhangers, no unwanted text or logos.
+${isRegenerate ? '6. REGENERATION VARIATION: Introduce fresh descriptive nuances, dynamic camera depth, refined atmospheric lighting, and subtle aesthetic details while maintaining all core user selections.' : ''}
+                `;
+
+                const userPrompt = `
+CREATIVE DECISIONS TO COMPOSE:
+- INTENTION: ${intention}
+- AUDIENCE OUTCOME: ${selectedOutcomeText}
+- SCENE DIRECTION: ${selectedSceneText}
+- CHARACTER: ${character}
+- ACTION: ${action}
+- SETTING: ${setting}
+- MOOD: ${mood}
+- VISUAL STYLE: ${visualStyle}
+- CAMERA SHOT: ${cameraShot} (${shotReason})
+- VOICE TYPE: ${voiceType}
+- VOICE LANGUAGE: ${voiceLanguage}
+- VOICE TONE: ${voiceTone}
+- VOICE OVER / DIALOGUE TEXT: "${voiceType !== 'No Voice' ? voiceText : 'NONE'}"
+${isRegenerate ? `[REGENERATE NONCE: ${Date.now()}] Enhance scene textures, camera motion fluidity, and visual ambiance for a creative variation.` : ''}
+                `;
+
+                try {
+                    const res = await callGeminiAPI(userPrompt, systemPrompt);
+                    if (res) {
+                        setFinalPrompt(res.trim());
+                        if (isRegenerate) showToast("Prompt telah dijana semula dengan variasi baharu! ✨");
+                    } else {
+                        generateFallbackFinalPrompt(isRegenerate);
+                    }
+                } catch (e) {
+                    generateFallbackFinalPrompt(isRegenerate);
+                } finally {
+                    setIsGeneratingPrompt(false);
+                }
+            };
+
+            const generateFallbackFinalPrompt = (isRegenerate = false) => {
+                const prompt = `Cinematic realistic 16:9 video, 10 seconds duration.${isRegenerate ? " [Alternative Visual Composition]" : ""} Single complete standalone scene (no cliffhangers).
 
 CHARACTER:
-${watak || 'Main subject described naturally.'}
+${character || "Casual professional character"}
 
-ACTION:
-${aksi || 'Actions performed smoothly in sequence.'}
+LOCATION / SETTING:
+${setting || "Clean modern studio background"}
 
-SETTING:
-${latar || 'Modern photorealistic environment.'}
+ACTION & PROGRESSION (0-10s):
+At the beginning (0-3s), the character is framed cleanly.
+Then (3-7s), ${action || "engages in a clear visual action"}.
+By the end (7-10s), the visual action resolves clearly with a satisfying conclusion, reinforcing the core message.
 
-MOOD:
-${mood || 'Inspiring, professional, and clear.'}
+CAMERA & MOOD:
+${cameraShot}. Atmosphere is ${mood.toLowerCase()} and visually engaging. ${isRegenerate ? "Smooth cinematic tracking with rich contrast." : ""}
 
-VISUAL STYLE:
-${style || 'Cinematic realistic, soft balanced lighting, 8k.'}
+LIGHTING & VISUAL STYLE:
+${visualStyle} style with aesthetic studio lighting, clean composition, natural expressions, and realistic movement.
 
-CAMERA / SHOT:
-${shot || 'Medium shot with smooth steady tracking motion.'}
+KEY MESSAGE / INTENTION:
+Conveys that "${intention}" and fulfills audience outcome: "${selectedOutcomeText}".
 
-VOICE OVER:
-"${vo || ''}"
+${voiceType === 'Character Dialogue' ? `CHARACTER DIALOGUE (ON-SCREEN LIP-SYNC, ${voiceLanguage}):
+"${voiceText}"
+Tone: ${voiceTone}. Natural speaking pace with clear lip movement. Must fit within 10 seconds.` : voiceType === 'Voice Over' ? `VOICE OVER NARRATION (OFF-SCREEN NARRATOR, ${voiceLanguage}):
+"${voiceText}"
+Tone: ${voiceTone}. Clear off-screen voiceover fitting comfortably within 10 seconds.` : `NO VOICE OVER / NO DIALOGUE. Pure visual storytelling.`}
 
 CONSTRAINTS:
-Natural human movement, realistic body proportions, no unnecessary text overlays, no watermarks, no logos, no exaggerated facial expressions.`;
+Complete self-contained 10-second scene, natural human movement, realistic body proportions, clean cinematic framing, no watermarks or logos.`;
 
-      state.finalPrompt = promptText;
+                setFinalPrompt(prompt);
+                if (isRegenerate) showToast("Prompt telah dijana semula! ✨");
+            };
 
-      const outputEl = document.getElementById('final-prompt-output');
-      outputEl.innerText = promptText;
+            const handleCopyPrompt = () => {
+                const el = document.createElement('textarea');
+                el.value = finalPrompt;
+                document.body.appendChild(el);
+                el.select();
+                try {
+                    document.execCommand('copy');
+                    showToast("Prompt berjaya disalin! 📋");
+                } catch (err) {
+                    showToast("Gagal menyalin secara automatik.");
+                }
+                document.body.removeChild(el);
+            };
 
-      const secFinal = document.getElementById('section-final-prompt');
-      secFinal.classList.remove('hidden');
-      scrollToSection('section-final-prompt');
+            const handleApplyCascadeRefresh = () => {
+                setShowCascadeWarning(false);
+                handleFetchScenes(selectedOutcomeText);
+            };
 
-      showToast('Prompt Video telah siap dibina!');
-    }
+            return (
+                <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-20">
+                    
+                    {/* Toast Notification */}
+                    {toastMessage && (
+                        <div className="fixed top-5 right-5 z-50 bg-brandNavy text-white px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm font-semibold border border-slate-700 animate-bounce">
+                            <span className="text-brandOrange text-lg">✨</span>
+                            <span>{toastMessage}</span>
+                        </div>
+                    )}
 
-    function copyPromptToClipboard() {
-      if (!state.finalPrompt) {
-        showToast('Tiada prompt untuk disalin!', true);
-        return;
-      }
+                    {/* HERO HEADER */}
+                    <header className="text-center py-8 sm:py-12 bg-white rounded-3xl card-shadow border border-slate-200/80 mb-8 px-6 relative overflow-hidden">
+                        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-brandOrange via-brandPurple to-brandBlue"></div>
+                        
+                        <div className="inline-flex items-center gap-2 bg-brandOrange-light/60 border border-brandOrange/30 text-brandOrange-dark text-xs sm:text-sm font-bold px-4 py-1.5 rounded-full mb-4">
+                            <span>💡 i-PoSS Guided Creative Thinking Tool</span>
+                        </div>
 
-      // Clipboard fallback
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(state.finalPrompt).then(() => {
-          showToast('Prompt berjaya disalin ke clipboard!');
-        }).catch(() => {
-          legacyCopy(state.finalPrompt);
-        });
-      } else {
-        legacyCopy(state.finalPrompt);
-      }
-    }
+                        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-brandNavy mb-3">
+                            Video Bermula Dengan <span className="text-brandOrange underline decoration-brandOrange/30">IDEA</span>, Bukan Prompt.
+                        </h1>
 
-    function legacyCopy(text) {
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.left = '-9999px';
-      document.body.appendChild(textarea);
-      textarea.focus();
-      textarea.select();
-      try {
-        document.execCommand('copy');
-        showToast('Prompt berjaya disalin!');
-      } catch (err) {
-        showToast('Gagal menyalin, sila salin secara manual.', true);
-      }
-      document.body.removeChild(textarea);
-    }
+                        <p className="max-w-3xl mx-auto text-slate-600 text-sm sm:text-base leading-relaxed mb-4 font-medium">
+                            Tentukan dahulu apa yang mahu disampaikan dan apa yang perlu berlaku kepada penonton. Selepas itu, AI membantu menyusun idea menjadi prompt.
+                        </p>
 
-    function startAgain() {
-      document.getElementById('user-idea-input').value = '';
-      document.getElementById('section-breakdown').classList.add('hidden');
-      document.getElementById('section-final-prompt').classList.add('hidden');
-      state.userIdea = '';
-      state.finalPrompt = '';
-      scrollToSection('section-idea');
-      showToast('Mula semula idea baru.');
-    }
+                        <div className="inline-flex items-center gap-2 bg-slate-900 text-amber-300 border border-slate-800 text-xs font-semibold px-4 py-2 rounded-xl mb-6">
+                            <span>⚡</span>
+                            <span>Aplikasi ini mereka <strong>1 Scene Video Lengkap 10 Saat</strong> (mempunyai permulaan, perubahan & penutup mesej) — <em>tanpa cerita tergantung</em>.</span>
+                        </div>
 
-    // Initialize defaults on page load
-    window.addEventListener('DOMContentLoaded', () => {
-      setOrientation('16:9');
-    });
-  </script>
+                        {/* i-PoSS Visual Flow Diagram */}
+                        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4 my-4">
+                            <div className="bg-brandOrange text-white font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-md flex items-center gap-2 glow-orange">
+                                <span>1. IDEA</span>
+                                <span className="text-[10px] bg-white/20 px-1.5 py-0.5 rounded">UTAMA</span>
+                            </div>
+                            <span className="text-brandOrange font-bold text-lg">→</span>
+                            
+                            <div className="bg-brandPurple text-white font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-md flex items-center gap-2 glow-purple">
+                                <span>2. PROMPT</span>
+                                <span className="text-[10px] bg-white/20 px-1.5 py-0.5 rounded">TERJANA</span>
+                            </div>
+                            <span className="text-slate-300 font-bold text-lg">→</span>
+
+                            <div className="bg-brandBlue/10 border border-brandBlue/30 text-brandBlue-dark font-bold text-xs sm:text-sm px-4 py-2 rounded-xl">
+                                <span>3. SCENE</span>
+                            </div>
+                            <span className="text-slate-300 font-bold text-lg">→</span>
+
+                            <div className="bg-brandGreen/10 border border-brandGreen/30 text-brandGreen-dark font-bold text-xs sm:text-sm px-4 py-2 rounded-xl">
+                                <span>4. SCREEN</span>
+                            </div>
+                        </div>
+
+                        <p className="text-xs font-extrabold tracking-widest text-slate-400 uppercase mt-2">
+                            “Think first. Prompt later.”
+                        </p>
+                    </header>
+
+                    {/* SECTION 2: HOW THIS APP HELPS */}
+                    <section className="mb-10 bg-slate-900 text-white rounded-2xl p-6 sm:p-8 card-shadow">
+                        <div className="text-center mb-6">
+                            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-white mb-1">
+                                Bagaimana app ini membantu anda?
+                            </h2>
+                            <p className="text-xs sm:text-sm text-slate-400">
+                                Lima langkah mudah daripada niat awal kepada prompt video berkualiti tinggi.
+                            </p>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                            <div className="bg-slate-800/80 border border-slate-700/60 p-4 rounded-xl text-left hover:border-brandOrange/50 transition-all">
+                                <span className="text-xs font-bold text-brandOrange block mb-1">STEP 1</span>
+                                <h3 className="font-bold text-sm text-white mb-1">Jelaskan Intention</h3>
+                                <p className="text-xs text-slate-300 leading-relaxed">Tentukan jenis video dan apa yang anda mahu sampaikan.</p>
+                            </div>
+
+                            <div className="bg-slate-800/80 border border-slate-700/60 p-4 rounded-xl text-left hover:border-brandOrange/50 transition-all">
+                                <span className="text-xs font-bold text-brandOrange block mb-1">STEP 2</span>
+                                <h3 className="font-bold text-sm text-white mb-1">Audience Outcome</h3>
+                                <p className="text-xs text-slate-300 leading-relaxed">Lihat kemungkinan apa yang penonton faham, rasa atau lakukan.</p>
+                            </div>
+
+                            <div className="bg-slate-800/80 border border-slate-700/60 p-4 rounded-xl text-left hover:border-brandBlue/50 transition-all">
+                                <span className="text-xs font-bold text-brandBlue block mb-1">STEP 3</span>
+                                <h3 className="font-bold text-sm text-white mb-1">Bayangkan Scene</h3>
+                                <p className="text-xs text-slate-300 leading-relaxed">Pilih 1 scene 10s lengkap yang penonton perlu nampak.</p>
+                            </div>
+
+                            <div className="bg-slate-800/80 border border-slate-700/60 p-4 rounded-xl text-left hover:border-brandBlue/50 transition-all">
+                                <span className="text-xs font-bold text-brandBlue block mb-1">STEP 4</span>
+                                <h3 className="font-bold text-sm text-white mb-1">Keputusan Kreatif</h3>
+                                <p className="text-xs text-slate-300 leading-relaxed">Tentukan watak, aksi, latar, mood, visual & shot secara dinamik.</p>
+                            </div>
+
+                            <div className="bg-slate-800/80 border border-slate-700/60 p-4 rounded-xl text-left hover:border-brandPurple/50 transition-all">
+                                <span className="text-xs font-bold text-brandPurple block mb-1">STEP 5</span>
+                                <h3 className="font-bold text-sm text-white mb-1">Jadikan Prompt</h3>
+                                <p className="text-xs text-slate-300 leading-relaxed">AI menyusun keputusan kreatif anda menjadi prompt video.</p>
+                            </div>
+                        </div>
+
+                        <div className="mt-6 pt-4 border-t border-slate-800 text-center">
+                            <p className="text-xs sm:text-sm text-slate-300 italic font-medium">
+                                “Anda tidak bermula dengan menulis prompt. Anda bermula dengan membuat keputusan.”
+                            </p>
+                        </div>
+                    </section>
+
+                    {/* STEP 1: INTENTION & VIDEO TYPE */}
+                    <section id="step-1-section" className="mb-8">
+                        <div className="bg-white rounded-2xl p-6 sm:p-8 card-shadow border-l-8 border-l-brandOrange border border-slate-200">
+                            <div className="mb-6">
+                                <span className="text-xs font-extrabold tracking-wider text-brandOrange uppercase block mb-1">
+                                    LANGKAH 1 DARI 7
+                                </span>
+                                <h2 className="text-xl sm:text-2xl font-extrabold text-brandNavy">
+                                    1. Pilih Jenis Video & Apa yang anda mahu sampaikan?
+                                </h2>
+                                <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                                    Tulis dari perspektif anda sebagai pencipta. Belum perlu fikir scene atau prompt.
+                                </p>
+                            </div>
+
+                            {/* Video Purpose Toggle */}
+                            <div className="mb-6 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                <label className="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2">
+                                    JENIS / TUJUAN VIDEO
+                                </label>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <button
+                                        onClick={() => setVideoType("Instructional")}
+                                        className={`p-3 rounded-xl border text-left transition-all flex items-start gap-3 ${
+                                            videoType === "Instructional"
+                                                ? 'bg-brandOrange-light/50 border-brandOrange ring-2 ring-brandOrange/30 text-brandNavy'
+                                                : 'bg-white border-slate-200 hover:border-slate-300 text-slate-600'
+                                        }`}
+                                    >
+                                        <span className="text-xl">📚</span>
+                                        <div>
+                                            <span className="font-extrabold text-xs block text-brandNavy">Video Pengajaran / Instructional</span>
+                                            <span className="text-[11px] text-slate-500">Sesuai untuk PdP, tutorial, penjelasan konsep, & modul pembelajaran.</span>
+                                        </div>
+                                    </button>
+
+                                    <button
+                                        onClick={() => setVideoType("Creative")}
+                                        className={`p-3 rounded-xl border text-left transition-all flex items-start gap-3 ${
+                                            videoType === "Creative"
+                                                ? 'bg-brandOrange-light/50 border-brandOrange ring-2 ring-brandOrange/30 text-brandNavy'
+                                                : 'bg-white border-slate-200 hover:border-slate-300 text-slate-600'
+                                        }`}
+                                    >
+                                        <span className="text-xl">🎨</span>
+                                        <div>
+                                            <span className="font-extrabold text-xs block text-brandNavy">Video Kreatif / Storytelling</span>
+                                            <span className="text-[11px] text-slate-500">Sesuai untuk penceritaan emosi, promosi kraf/produk, & kesedaran.</span>
+                                        </div>
+                                    </button>
+                                </div>
+                            </div>
+
+                            {/* Intention Input */}
+                            <div className="space-y-3">
+                                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                                    INTENTION / MESEJ UTAMA
+                                </label>
+                                <textarea
+                                    value={intention}
+                                    onChange={(e) => setIntention(e.target.value)}
+                                    rows="3"
+                                    placeholder="Saya mahu sampaikan bahawa video AI yang baik bermula dengan idea yang jelas, bukan prompt."
+                                    className="w-full bg-slate-50 border border-slate-300 rounded-xl p-4 text-sm font-medium text-brandNavy focus:ring-2 focus:ring-brandOrange focus:border-brandOrange focus:bg-white transition-all outline-none resize-y min-h-[90px]"
+                                ></textarea>
+                            </div>
+
+                            <div className="mt-6 flex justify-end">
+                                <button
+                                    onClick={handleFetchOutcomes}
+                                    disabled={isGeneratingOutcomes}
+                                    className="w-full sm:w-auto bg-brandOrange hover:bg-brandOrange-dark text-white font-extrabold px-8 py-3.5 rounded-xl shadow-lg transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2 text-sm disabled:opacity-50"
+                                >
+                                    {isGeneratingOutcomes ? (
+                                        <>
+                                            <span className="animate-spin border-2 border-white border-t-transparent rounded-full w-4 h-4"></span>
+                                            <span>MENGANALISIS OUTCOME PENONTON...</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <span>✨ LIHAT POSSIBLE OUTCOMES</span>
+                                        </>
+                                    )}
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* STEP 2: AUDIENCE OUTCOMES */}
+                    {currentStep >= 2 && (
+                        <section id="step-2-section" className="mb-8 animate-fadeIn">
+                            <div className="bg-white rounded-2xl p-6 sm:p-8 card-shadow border-l-8 border-l-brandOrange border border-slate-200">
+                                <div className="mb-6">
+                                    <span className="text-xs font-extrabold tracking-wider text-brandOrange uppercase block mb-1">
+                                        LANGKAH 2 DARI 7
+                                    </span>
+                                    <h2 className="text-xl sm:text-2xl font-extrabold text-brandNavy">
+                                        2. Apa yang anda mahu berlaku kepada penonton?
+                                    </h2>
+                                    <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                                        Anda sudah tahu apa yang mahu disampaikan. Sekarang fikir dari sudut penonton dalam 10 saat.
+                                    </p>
+                                </div>
+
+                                <div className="space-y-3 mb-6">
+                                    {outcomes.map((item, idx) => {
+                                        const isSelected = selectedOutcomeIndex === idx;
+                                        const isEditing = editingOutcomeIndex === idx;
+
+                                        return (
+                                            <div
+                                                key={idx}
+                                                className={`p-4 rounded-xl border transition-all ${
+                                                    isSelected
+                                                        ? 'bg-brandOrange-light/40 border-brandOrange ring-2 ring-brandOrange/30'
+                                                        : 'bg-slate-50 border-slate-200 hover:border-slate-300'
+                                                }`}
+                                            >
+                                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                                    <div className="flex-1">
+                                                        <div className="flex items-center gap-2 mb-1.5">
+                                                            <span className="text-[10px] font-extrabold bg-brandOrange/10 text-brandOrange-dark border border-brandOrange/20 px-2 py-0.5 rounded">
+                                                                {item.category || "OUTCOME"}
+                                                            </span>
+                                                            {isSelected && (
+                                                                <span className="text-[10px] bg-brandOrange text-white font-bold px-2 py-0.5 rounded">
+                                                                    DIPILIH ✓
+                                                                </span>
+                                                            )}
+                                                        </div>
+
+                                                        {isEditing ? (
+                                                            <textarea
+                                                                value={tempEditingOutcome}
+                                                                onChange={(e) => setTempEditingOutcome(e.target.value)}
+                                                                rows="3"
+                                                                className="w-full bg-white border border-brandOrange rounded-lg p-3 text-sm font-medium text-brandNavy resize-y min-h-[80px]"
+                                                            ></textarea>
+                                                        ) : (
+                                                            <p className="text-sm font-semibold text-brandNavy leading-relaxed break-words">
+                                                                {item.text}
+                                                            </p>
+                                                        )}
+                                                    </div>
+
+                                                    <div className="flex items-center gap-2 self-end sm:self-center">
+                                                        {isEditing ? (
+                                                            <button
+                                                                onClick={() => handleSaveEditedOutcome(idx)}
+                                                                className="bg-brandOrange text-white text-xs font-bold px-3 py-1.5 rounded-lg"
+                                                            >
+                                                                Simpan
+                                                            </button>
+                                                        ) : (
+                                                            <>
+                                                                <button
+                                                                    onClick={() => {
+                                                                        setEditingOutcomeIndex(idx);
+                                                                        setTempEditingOutcome(item.text);
+                                                                    }}
+                                                                    className="text-xs font-semibold text-slate-500 hover:text-brandNavy bg-white border border-slate-200 px-2.5 py-1.5 rounded-lg"
+                                                                >
+                                                                    ✏️ Edit
+                                                                </button>
+                                                                <button
+                                                                    onClick={() => handleSelectOutcome(idx, item.text)}
+                                                                    className={`text-xs font-bold px-4 py-1.5 rounded-lg transition-all ${
+                                                                        isSelected
+                                                                            ? 'bg-brandOrange text-white'
+                                                                            : 'bg-white border border-slate-300 text-brandNavy hover:bg-slate-100'
+                                                                    }`}
+                                                                >
+                                                                    {isSelected ? '✓ Selected' : '○ Pilih Outcome Ini'}
+                                                                </button>
+                                                            </>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+
+                                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-100">
+                                    <button
+                                        onClick={handleFetchOutcomes}
+                                        disabled={isGeneratingOutcomes}
+                                        className="text-xs font-bold text-brandOrange hover:underline flex items-center gap-1"
+                                    >
+                                        ↻ BERI 5 CADANGAN LAIN
+                                    </button>
+
+                                    {selectedOutcomeText && (
+                                        <div className="bg-slate-900 text-white text-xs px-4 py-2 rounded-xl flex items-center gap-2">
+                                            <span className="text-brandOrange font-bold">Creative Anchor:</span>
+                                            <span className="truncate max-w-xs">{selectedOutcomeText}</span>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </section>
+                    )}
+
+                    {/* Cascade warning box */}
+                    {showCascadeWarning && (
+                        <div className="mb-8 bg-amber-50 border-2 border-amber-400 p-5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 animate-fadeIn">
+                            <div className="text-xs sm:text-sm text-amber-900 font-medium">
+                                ⚠️ <strong>Outcome anda telah berubah!</strong> Beberapa cadangan Scene Direction selepas ini mungkin tidak lagi selari dengan outcome baharu anda.
+                            </div>
+                            <button
+                                onClick={handleApplyCascadeRefresh}
+                                className="bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold px-5 py-2.5 rounded-xl whitespace-nowrap"
+                            >
+                                ✨ KEMAS KINI CADANGAN SCENE
+                            </button>
+                        </div>
+                    )}
+
+                    {/* STEP 3: SCENE DIRECTION */}
+                    {currentStep >= 3 && (
+                        <section id="step-3-section" className="mb-8 animate-fadeIn">
+                            <div className="bg-white rounded-2xl p-6 sm:p-8 card-shadow border-l-8 border-l-brandBlue border border-slate-200">
+                                <div className="mb-6">
+                                    <span className="text-xs font-extrabold tracking-wider text-brandBlue uppercase block mb-1">
+                                        LANGKAH 3 DARI 7
+                                    </span>
+                                    <h2 className="text-xl sm:text-2xl font-extrabold text-brandNavy">
+                                        3. Kalau itu outcome yang anda mahu, apa yang perlu penonton NAMPAK?
+                                    </h2>
+                                    <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                                        Bayangkan <strong>1 scene tunggal 10 saat yang lengkap</strong> (ada permulaan, aksi perubahan, dan penutup mesej yang jelas).
+                                    </p>
+                                </div>
+
+                                {isGeneratingScenes ? (
+                                    <div className="text-center py-12">
+                                        <div className="animate-spin border-4 border-brandBlue border-t-transparent rounded-full w-10 h-10 mx-auto mb-3"></div>
+                                        <p className="text-sm font-bold text-slate-600">Membina cadangan 10-second scene lengkap...</p>
+                                    </div>
+                                ) : (
+                                    <div className="space-y-3 mb-6">
+                                        {scenes.map((sc, idx) => {
+                                            const isSelected = selectedSceneIndex === idx;
+                                            const isEditing = editingSceneIndex === idx;
+
+                                            return (
+                                                <div
+                                                    key={idx}
+                                                    className={`p-4 rounded-xl border transition-all ${
+                                                        isSelected
+                                                            ? 'bg-brandBlue-light/40 border-brandBlue ring-2 ring-brandBlue/30'
+                                                            : 'bg-slate-50 border-slate-200 hover:border-slate-300'
+                                                    }`}
+                                                >
+                                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                                        <div className="flex-1">
+                                                            <div className="flex items-center gap-2 mb-1">
+                                                                <span className="text-xs font-extrabold text-brandBlue-dark">
+                                                                    {sc.title || `Cadangan Scene ${idx+1}`}
+                                                                </span>
+                                                                {isSelected && (
+                                                                    <span className="text-[10px] bg-brandBlue text-white font-bold px-2 py-0.5 rounded">
+                                                                        DIPILIH ✓
+                                                                    </span>
+                                                                )}
+                                                            </div>
+
+                                                            {isEditing ? (
+                                                                <textarea
+                                                                    value={tempEditingScene}
+                                                                    onChange={(e) => setTempEditingScene(e.target.value)}
+                                                                    rows="3"
+                                                                    className="w-full bg-white border border-brandBlue rounded-lg p-3 text-sm font-medium text-brandNavy resize-y min-h-[80px]"
+                                                                ></textarea>
+                                                            ) : (
+                                                                <p className="text-sm font-medium text-brandNavy leading-relaxed break-words">
+                                                                    {sc.description}
+                                                                </p>
+                                                            )}
+                                                        </div>
+
+                                                        <div className="flex items-center gap-2 self-end sm:self-center">
+                                                            {isEditing ? (
+                                                                <button
+                                                                    onClick={() => handleSaveEditedScene(idx)}
+                                                                    className="bg-brandBlue text-white text-xs font-bold px-3 py-1.5 rounded-lg"
+                                                                >
+                                                                    Simpan
+                                                                </button>
+                                                            ) : (
+                                                                <>
+                                                                    <button
+                                                                        onClick={() => {
+                                                                            setEditingSceneIndex(idx);
+                                                                            setTempEditingScene(sc.description);
+                                                                        }}
+                                                                        className="text-xs font-semibold text-slate-500 hover:text-brandNavy bg-white border border-slate-200 px-2.5 py-1.5 rounded-lg"
+                                                                    >
+                                                                        ✏️ Edit
+                                                                    </button>
+                                                                    <button
+                                                                        onClick={() => handleSelectScene(idx, sc.description)}
+                                                                        className={`text-xs font-bold px-4 py-1.5 rounded-lg transition-all ${
+                                                                            isSelected
+                                                                                ? 'bg-brandBlue text-white'
+                                                                                : 'bg-white border border-slate-300 text-brandNavy hover:bg-slate-100'
+                                                                        }`}
+                                                                    >
+                                                                        {isSelected ? '✓ Selected' : '○ Pilih Scene Ini'}
+                                                                    </button>
+                                                                </>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+
+                                <div className="flex items-center justify-between pt-4 border-t border-slate-100">
+                                    <button
+                                        onClick={() => handleFetchScenes()}
+                                        disabled={isGeneratingScenes}
+                                        className="text-xs font-bold text-brandBlue hover:underline flex items-center gap-1"
+                                    >
+                                        ↻ BERI 5 CADANGAN SCENE LAIN
+                                    </button>
+                                </div>
+                            </div>
+                        </section>
+                    )}
+
+                    {/* STEP 4: CREATIVE DECISIONS */}
+                    {currentStep >= 4 && (
+                        <section id="step-4-section" className="mb-8 animate-fadeIn">
+                            <div className="bg-white rounded-2xl p-6 sm:p-8 card-shadow border-l-8 border-l-brandBlue border border-slate-200">
+                                <div className="mb-6">
+                                    <span className="text-xs font-extrabold tracking-wider text-brandBlue uppercase block mb-1">
+                                        LANGKAH 4 DARI 7
+                                    </span>
+                                    <h2 className="text-xl sm:text-2xl font-extrabold text-brandNavy">
+                                        4. Lengkapkan gambaran scene
+                                    </h2>
+                                    <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                                        AI telah menyesuaikan elemen asas mengikut Scene yang anda pilih. Anda boleh mengedit mana-mana komponen.
+                                    </p>
+                                </div>
+
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    
+                                    {/* WATAK */}
+                                    <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+                                        <div className="flex items-center justify-between">
+                                            <label className="block text-xs font-bold text-brandBlue-dark uppercase">
+                                                WATAK (CHARACTER)
+                                            </label>
+                                            <button
+                                                onClick={handleSuggestWatak}
+                                                disabled={isSuggestingWatak}
+                                                className="text-[11px] font-bold text-brandBlue hover:underline flex items-center gap-1"
+                                            >
+                                                {isSuggestingWatak ? "Menganalisis..." : "✨ Cadangkan Watak"}
+                                            </button>
+                                        </div>
+                                        <p className="text-xs text-slate-500">Siapa yang berada dalam scene ini?</p>
+                                        <textarea
+                                            value={character}
+                                            onChange={(e) => setCharacter(e.target.value)}
+                                            rows="2"
+                                            placeholder="Contoh: Pensyarah TVET wanita berpakaian mesra"
+                                            className="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-sm font-medium text-brandNavy resize-y min-h-[60px]"
+                                        ></textarea>
+                                    </div>
+
+                                    {/* AKSI UTAMA */}
+                                    <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+                                        <label className="block text-xs font-bold text-brandBlue-dark uppercase">
+                                            AKSI UTAMA (ACTION)
+                                        </label>
+                                        <p className="text-xs text-slate-500">Apa peristiwa/aksi lengkap yang berlaku dalam 10s?</p>
+                                        <textarea
+                                            value={action}
+                                            onChange={(e) => setAction(e.target.value)}
+                                            rows="3"
+                                            className="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-sm font-medium text-brandNavy resize-y min-h-[80px]"
+                                        ></textarea>
+                                    </div>
+
+                                    {/* LATAR */}
+                                    <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+                                        <div className="flex items-center justify-between">
+                                            <label className="block text-xs font-bold text-brandBlue-dark uppercase">
+                                                LATAR (SETTING)
+                                            </label>
+                                            <button
+                                                onClick={handleSuggestLatar}
+                                                disabled={isSuggestingLatar}
+                                                className="text-[11px] font-bold text-brandBlue hover:underline flex items-center gap-1"
+                                            >
+                                                {isSuggestingLatar ? "Menganalisis..." : "✨ Cadangkan Latar"}
+                                            </button>
+                                        </div>
+                                        <p className="text-xs text-slate-500">Di mana scene ini berlaku?</p>
+                                        <textarea
+                                            value={setting}
+                                            onChange={(e) => setSetting(e.target.value)}
+                                            rows="2"
+                                            placeholder="Contoh: Studio digital moden / Meja kerja minimalis"
+                                            className="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-sm font-medium text-brandNavy resize-y min-h-[60px]"
+                                        ></textarea>
+                                    </div>
+
+                                    {/* MOOD CHIPS */}
+                                    <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+                                        <label className="block text-xs font-bold text-brandBlue-dark uppercase">
+                                            MOOD
+                                        </label>
+                                        <p className="text-xs text-slate-500">Apa emosi yang penonton rasa?</p>
+                                        <div className="flex flex-wrap gap-1.5 pt-1">
+                                            {["Professional", "Curious", "Cheerful", "Inspirational", "Calm", "Energetic", "Futuristic", "Warm"].map((m) => (
+                                                <button
+                                                    key={m}
+                                                    onClick={() => setMood(m)}
+                                                    className={`text-xs font-bold px-3 py-1 rounded-full transition-all ${
+                                                        mood === m
+                                                            ? 'bg-brandBlue text-white shadow'
+                                                            : 'bg-white border border-slate-300 text-slate-600 hover:bg-slate-100'
+                                                    }`}
+                                                >
+                                                    {m}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    {/* VISUAL STYLE */}
+                                    <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+                                        <label className="block text-xs font-bold text-brandBlue-dark uppercase">
+                                            VISUAL STYLE
+                                        </label>
+                                        <p className="text-xs text-slate-500">Bagaimana gaya visual video?</p>
+                                        <select
+                                            value={visualStyle}
+                                            onChange={(e) => setVisualStyle(e.target.value)}
+                                            className="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-sm font-medium text-brandNavy"
+                                        >
+                                            <option value="Cinematic realistic">Cinematic realistic</option>
+                                            <option value="Clean corporate">Clean corporate</option>
+                                            <option value="Educational">Educational / PdP</option>
+                                            <option value="Documentary">Documentary</option>
+                                            <option value="Warm aesthetic">Warm aesthetic</option>
+                                            <option value="Futuristic">Futuristic</option>
+                                            <option value="Minimalist">Minimalist</option>
+                                            <option value="Social media style">Social media style</option>
+                                        </select>
+                                    </div>
+
+                                    {/* CAMERA SHOT */}
+                                    <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+                                        <div className="flex items-center justify-between">
+                                            <label className="block text-xs font-bold text-brandBlue-dark uppercase">
+                                                CAMERA / SHOT
+                                            </label>
+                                            <button
+                                                onClick={handleSuggestShot}
+                                                disabled={isSuggestingShot}
+                                                className="text-[11px] font-bold text-brandBlue hover:underline flex items-center gap-1"
+                                            >
+                                                {isSuggestingShot ? "Menganalisis..." : "✨ Cadangkan Shot"}
+                                            </button>
+                                        </div>
+                                        <select
+                                            value={cameraShot}
+                                            onChange={(e) => setCameraShot(e.target.value)}
+                                            className="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-sm font-medium text-brandNavy"
+                                        >
+                                            <option value="Medium Shot">Medium Shot</option>
+                                            <option value="Wide Shot">Wide Shot</option>
+                                            <option value="Close-up">Close-up</option>
+                                            <option value="Over-the-Shoulder">Over-the-Shoulder</option>
+                                            <option value="POV">POV</option>
+                                            <option value="Tracking Shot">Tracking Shot</option>
+                                            <option value="Slow Push-in">Slow Push-in</option>
+                                            <option value="Static Shot">Static Shot</option>
+                                        </select>
+                                        {shotReason && (
+                                            <p className="text-[11px] text-slate-500 italic">💡 {shotReason}</p>
+                                        )}
+                                    </div>
+
+                                </div>
+
+                                <div className="mt-6 flex justify-end">
+                                    <button
+                                        onClick={handleCompleteCreativeDecisions}
+                                        className="w-full sm:w-auto bg-brandBlue hover:bg-brandBlue-dark text-white font-extrabold px-8 py-3.5 rounded-xl shadow-lg transition-all"
+                                    >
+                                        TERUSKAN KE VOICE / DIALOGUE →
+                                    </button>
+                                </div>
+                            </div>
+                        </section>
+                    )}
+
+                    {/* STEP 5: VOICE / DIALOGUE */}
+                    {currentStep >= 5 && (
+                        <section id="step-5-section" className="mb-8 animate-fadeIn">
+                            <div className="bg-white rounded-2xl p-6 sm:p-8 card-shadow border-l-8 border-l-emerald-500 border border-slate-200">
+                                <div className="mb-6">
+                                    <span className="text-xs font-extrabold tracking-wider text-emerald-600 uppercase block mb-1">
+                                        LANGKAH 5 DARI 7
+                                    </span>
+                                    <h2 className="text-xl sm:text-2xl font-extrabold text-brandNavy">
+                                        5. Perlukah penonton mendengar sesuatu? (PILIH SATU SAHAJA)
+                                    </h2>
+                                    <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                                        Pilih sama ada menggunakan suara pencerita latar (Voice Over), percakapan watak terus ke kamera (Character Dialogue), atau tanpa suara.
+                                    </p>
+                                </div>
+
+                                {/* Voice Type Selector & Clear Explanation Box */}
+                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+                                    <button
+                                        onClick={() => setVoiceType("Voice Over")}
+                                        className={`p-4 rounded-xl text-left border transition-all ${
+                                            voiceType === "Voice Over"
+                                                ? 'bg-emerald-600 text-white border-emerald-600 shadow ring-2 ring-emerald-400'
+                                                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                                        }`}
+                                    >
+                                        <div className="font-extrabold text-sm mb-1 flex items-center gap-1.5">
+                                            <span>🎙️ Voice Over (Pilihan 1)</span>
+                                        </div>
+                                        <p className={`text-xs leading-relaxed ${voiceType === "Voice Over" ? "text-emerald-100" : "text-slate-500"}`}>
+                                            <strong>Pencerita Latar:</strong> Suara dari luar skrin. Watak dalam video tidak perlu bercakap terus (tiada gerak bibir / lip-sync).
+                                        </p>
+                                    </button>
+
+                                    <button
+                                        onClick={() => setVoiceType("Character Dialogue")}
+                                        className={`p-4 rounded-xl text-left border transition-all ${
+                                            voiceType === "Character Dialogue"
+                                                ? 'bg-emerald-600 text-white border-emerald-600 shadow ring-2 ring-emerald-400'
+                                                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                                        }`}
+                                    >
+                                        <div className="font-extrabold text-sm mb-1 flex items-center gap-1.5">
+                                            <span>🗣️ Character Dialogue (Pilihan 2)</span>
+                                        </div>
+                                        <p className={`text-xs leading-relaxed ${voiceType === "Character Dialogue" ? "text-emerald-100" : "text-slate-500"}`}>
+                                            <strong>Percakapan Watak:</strong> Watak di dalam skrin bercakap secara langsung ke kamera dengan gerak bibir semulajadi (lip-sync).
+                                        </p>
+                                    </button>
+
+                                    <button
+                                        onClick={() => setVoiceType("No Voice")}
+                                        className={`p-4 rounded-xl text-left border transition-all ${
+                                            voiceType === "No Voice"
+                                                ? 'bg-emerald-600 text-white border-emerald-600 shadow ring-2 ring-emerald-400'
+                                                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                                        }`}
+                                    >
+                                        <div className="font-extrabold text-sm mb-1 flex items-center gap-1.5">
+                                            <span>🔇 No Voice (Pilihan 3)</span>
+                                        </div>
+                                        <p className={`text-xs leading-relaxed ${voiceType === "No Voice" ? "text-emerald-100" : "text-slate-500"}`}>
+                                            Tiada suara atau dialog. Cerita disampaikan sepenuhnya melalui visual sahaja.
+                                        </p>
+                                    </button>
+                                </div>
+
+                                {voiceType !== "No Voice" && (
+                                    <div className="space-y-4 bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+                                            <label className="text-xs font-extrabold text-slate-700 uppercase">
+                                                {voiceType === "Voice Over" ? "SKRIP VOICE OVER (10 SAAT)" : "DIALOG WATAK (10 SAAT)"}
+                                            </label>
+                                            <button
+                                                onClick={handleSuggestVO}
+                                                disabled={isSuggestingVO}
+                                                className="text-xs font-bold text-emerald-700 bg-emerald-100 border border-emerald-300 px-3 py-1 rounded-lg hover:bg-emerald-200"
+                                            >
+                                                {isSuggestingVO ? "Jana Skrip..." : "✨ Cadangkan Skrip"}
+                                            </button>
+                                        </div>
+
+                                        <div className="grid grid-cols-2 gap-3">
+                                            <div>
+                                                <label className="block text-[11px] font-bold text-slate-500 mb-1">BAHASA</label>
+                                                <select
+                                                    value={voiceLanguage}
+                                                    onChange={(e) => setVoiceLanguage(e.target.value)}
+                                                    className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold"
+                                                >
+                                                    <option value="Bahasa Melayu">Bahasa Melayu</option>
+                                                    <option value="English">English</option>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label className="block text-[11px] font-bold text-slate-500 mb-1">NADA SUARA</label>
+                                                <select
+                                                    value={voiceTone}
+                                                    onChange={(e) => setVoiceTone(e.target.value)}
+                                                    className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold"
+                                                >
+                                                    <option value="Conversational">Conversational</option>
+                                                    <option value="Professional">Professional</option>
+                                                    <option value="Cheerful">Cheerful</option>
+                                                    <option value="Inspirational">Inspirational</option>
+                                                    <option value="Calm">Calm</option>
+                                                    <option value="Confident">Confident</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <textarea
+                                            value={voiceText}
+                                            onChange={(e) => setVoiceText(e.target.value)}
+                                            rows="3"
+                                            placeholder={voiceType === "Voice Over" ? "Tulis skrip narasi voice over..." : "Tulis dialog watak yang akan diucapkannya ke kamera..."}
+                                            className="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm font-medium text-brandNavy resize-y min-h-[80px]"
+                                        ></textarea>
+
+                                        {voiceSuggestions.length > 0 && (
+                                            <div className="mt-3 space-y-2">
+                                                <span className="text-[10px] font-bold text-slate-400 uppercase block">Cadangan AI Lain (Klik untuk pilih):</span>
+                                                {voiceSuggestions.map((sug, i) => (
+                                                    <button
+                                                        key={i}
+                                                        onClick={() => setVoiceText(sug)}
+                                                        className="block text-left text-xs bg-white border border-slate-200 hover:border-emerald-400 p-3 rounded-xl text-slate-700 w-full leading-relaxed break-words whitespace-normal shadow-sm transition-all"
+                                                    >
+                                                        💬 {sug}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        )}
+
+                                        <p className="text-[11px] text-slate-400">
+                                            *Hadkan kepada ~12-20 patah perkataan supaya sebutan muat secara semulajadi dalam tempoh 10 saat.
+                                        </p>
+                                    </div>
+                                )}
+
+                                <div className="mt-6 flex justify-end">
+                                    <button
+                                        onClick={handleProceedToReview}
+                                        className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-8 py-3.5 rounded-xl shadow-lg transition-all"
+                                    >
+                                        ✓ SIAPKAN IDEA
+                                    </button>
+                                </div>
+                            </div>
+                        </section>
+                    )}
+
+                    {/* STEP 6: REVIEW IDEA */}
+                    {currentStep >= 6 && (
+                        <section id="step-6-section" className="mb-8 animate-fadeIn">
+                            <div className="bg-slate-900 text-white rounded-2xl p-6 sm:p-8 card-shadow-lg border border-slate-800 relative overflow-hidden">
+                                <div className="absolute top-0 left-0 w-2 h-full bg-brandOrange"></div>
+
+                                <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-4">
+                                    <div>
+                                        <span className="text-xs font-bold text-brandOrange tracking-widest uppercase block">
+                                            RINGKASAN KREATIF (SUMMARY)
+                                        </span>
+                                        <h2 className="text-xl sm:text-2xl font-extrabold text-white">
+                                            IDEA DAH JELAS ✓
+                                        </h2>
+                                    </div>
+                                    <span className="text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-3 py-1 rounded-full w-fit">
+                                        Sedia untuk disusun ke Prompt
+                                    </span>
+                                </div>
+
+                                {/* Creative Keywords Grid */}
+                                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 text-xs mb-6">
+                                    <div className="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                                        <span className="text-slate-400 font-bold block mb-1">JENIS VIDEO</span>
+                                        <p className="font-semibold text-slate-200 leading-snug break-words">{videoType === "Instructional" ? "Instructional / PdP" : "Creative / Storytelling"}</p>
+                                    </div>
+                                    <div className="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                                        <span className="text-slate-400 font-bold block mb-1">INTENTION</span>
+                                        <p className="font-semibold text-slate-200 leading-snug break-words">{intention}</p>
+                                    </div>
+                                    <div className="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                                        <span className="text-brandOrange font-bold block mb-1">AUDIENCE OUTCOME</span>
+                                        <p className="font-semibold text-slate-200 leading-snug break-words">{selectedOutcomeText}</p>
+                                    </div>
+                                    <div className="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                                        <span className="text-brandBlue font-bold block mb-1">SCENE DIRECTION</span>
+                                        <p className="font-semibold text-slate-200 leading-snug break-words">{selectedSceneText}</p>
+                                    </div>
+                                    <div className="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                                        <span className="text-slate-400 font-bold block mb-1">WATAK</span>
+                                        <p className="font-semibold text-slate-200 leading-snug break-words">{character || "Watak utama"}</p>
+                                    </div>
+                                    <div className="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                                        <span className="text-slate-400 font-bold block mb-1">LATAR</span>
+                                        <p className="font-semibold text-slate-200 leading-snug break-words">{setting || "Latar studio"}</p>
+                                    </div>
+                                    <div className="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                                        <span className="text-slate-400 font-bold block mb-1">MOOD & STYLE</span>
+                                        <p className="font-semibold text-slate-200 leading-snug break-words">{mood} • {visualStyle}</p>
+                                    </div>
+                                    <div className="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                                        <span className="text-emerald-400 font-bold block mb-1">VOICE / SKRIP</span>
+                                        <p className="font-semibold text-slate-200 leading-snug break-words">{voiceType !== "No Voice" ? `${voiceType}: "${voiceText}"` : "Tiada Suara"}</p>
+                                    </div>
+                                </div>
+
+                                {/* IDEA SCENE Statement */}
+                                <div className="bg-slate-950 p-5 rounded-xl border border-slate-800 mb-6 space-y-2">
+                                    <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+                                        <span className="text-[11px] font-extrabold text-brandOrange uppercase tracking-widest">
+                                            RUMUSAN IDEA SCENE (AYAT KREATIF TERSUSUN)
+                                        </span>
+                                        <span className="text-[10px] bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-full font-bold">10 Saat Standalone</span>
+                                    </div>
+                                    <p className="text-sm font-medium text-slate-200 leading-relaxed italic break-words">
+                                        “{ideaSceneSummary}”
+                                    </p>
+                                </div>
+
+                                <div className="text-center pt-2">
+                                    <button
+                                        onClick={() => handleGenerateFinalPrompt(false)}
+                                        disabled={isGeneratingPrompt}
+                                        className="bg-gradient-to-r from-brandOrange via-brandPurple to-brandBlue hover:opacity-95 text-white font-extrabold text-base px-10 py-4 rounded-xl shadow-xl transition-all transform hover:scale-[1.01] flex items-center justify-center gap-3 mx-auto glow-purple disabled:opacity-50"
+                                    >
+                                        {isGeneratingPrompt ? (
+                                            <>
+                                                <span className="animate-spin border-2 border-white border-t-transparent rounded-full w-5 h-5"></span>
+                                                <span>MENYUSUN KEPUTUSAN KREATIF KEPADA PROMPT...</span>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <span>✨ GENERATE VIDEO PROMPT</span>
+                                            </>
+                                        )}
+                                    </button>
+                                </div>
+                            </div>
+                        </section>
+                    )}
+
+                    {/* STEP 7: FINAL VIDEO PROMPT */}
+                    {currentStep >= 7 && (
+                        <section id="step-7-section" className="mb-8 animate-fadeIn">
+                            <div className="bg-white rounded-2xl p-6 sm:p-8 card-shadow-lg border-2 border-brandPurple border-slate-200">
+                                <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                                    <div>
+                                        <span className="text-xs font-extrabold tracking-wider text-brandPurple uppercase block mb-1">
+                                            LANGKAH 7 DARI 7 — FINAL OUTPUT
+                                        </span>
+                                        <h2 className="text-2xl sm:text-3xl font-extrabold text-brandNavy">
+                                            🎬 Final Video Prompt
+                                        </h2>
+                                    </div>
+                                    <span className="text-xs font-bold bg-brandPurple-light text-brandPurple-dark px-3 py-1.5 rounded-xl border border-brandPurple/20 self-start sm:self-auto">
+                                        Sedia untuk Runway / Luma / Sora / Kling
+                                    </span>
+                                </div>
+
+                                <div className="relative mb-6">
+                                    <pre className="whitespace-pre-wrap font-mono text-xs sm:text-sm text-slate-800 bg-slate-50 p-5 rounded-xl border border-slate-300 leading-relaxed overflow-x-auto select-all max-h-[500px] resize-y">
+                                        {finalPrompt}
+                                    </pre>
+                                </div>
+
+                                <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200">
+                                    <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                                        <button
+                                            onClick={handleCopyPrompt}
+                                            className="w-full sm:w-auto bg-brandPurple hover:bg-brandPurple-dark text-white font-extrabold px-6 py-3 rounded-xl transition-all shadow flex items-center justify-center gap-2 text-sm"
+                                        >
+                                            📋 COPY PROMPT
+                                        </button>
+                                        <button
+                                            onClick={() => scrollToSection("step-4-section")}
+                                            className="w-full sm:w-auto bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-3 rounded-xl border border-slate-300 text-sm transition-all"
+                                        >
+                                            ✏️ EDIT IDEA
+                                        </button>
+                                    </div>
+
+                                    <button
+                                        onClick={() => handleGenerateFinalPrompt(true)}
+                                        className="text-xs text-brandPurple font-bold hover:underline flex items-center gap-1"
+                                    >
+                                        🔄 REGENERATE PROMPT (VARIASI BAHARU)
+                                    </button>
+                                </div>
+                            </div>
+                        </section>
+                    )}
+
+                    {/* FOOTER & TAKEAWAY */}
+                    <footer className="mt-12 text-center border-t border-slate-200 pt-8 pb-12">
+                        <p className="text-slate-600 font-bold text-sm sm:text-base mb-2">
+                            “AI boleh menulis prompt. Tetapi manusia perlu tahu apa yang mahu diceritakan.”
+                        </p>
+                        
+                        <div className="inline-flex flex-wrap items-center justify-center gap-2 bg-slate-900 text-white px-5 py-2.5 rounded-full text-xs font-bold my-4">
+                            <span className="text-brandOrange">IDEA ✓</span>
+                            <span className="text-slate-500">→</span>
+                            <span className="text-brandPurple">PROMPT ✓</span>
+                            <span className="text-slate-500">→</span>
+                            <span className="text-slate-400">SCENE</span>
+                            <span className="text-slate-500">→</span>
+                            <span className="text-slate-400">SCREEN</span>
+                        </div>
+
+                        <p className="text-slate-500 text-xs font-semibold">
+                            i-PoSS Idea → Prompt Builder • Edisi Webinar AI Video Creation
+                        </p>
+                        <p className="text-slate-400 text-xs mt-1 font-mono">
+                            F&F 2026 Copyright
+                        </p>
+                    </footer>
+
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
 </body>
 </html>
